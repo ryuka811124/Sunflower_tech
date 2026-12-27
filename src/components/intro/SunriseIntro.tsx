@@ -1,0 +1,502 @@
+"use client";
+
+import Lenis from "lenis";
+import Link from "next/link";
+import { useEffect, useRef } from "react";
+import { brand, chapters, hero, intro, ui, type Locale } from "@/content/dictionary";
+import { Mark } from "@/components/Mark";
+import { FoldPanel } from "./FoldPanel";
+import { CHAPTERS, SEED_COUNT, SUNRISE_MIN, clamp, fmtClock, panelState, scene, smooth } from "./timeline";
+import type { World } from "./three/World";
+
+const WORDMARK = brand.name.split("");
+const RAIL = [
+  { ja: "種", en: "Seed", at: 0.08 },
+  { ja: "観察", en: "Observe", at: 0.25 },
+  { ja: "設計", en: "Design", at: 0.42 },
+  { ja: "実装", en: "Build", at: 0.59 },
+  { ja: "開花", en: "Bloom", at: 0.76 },
+];
+
+export function SunriseIntro({ lang }: { lang: Locale }) {
+  const rootRef = useRef<HTMLElement>(null);
+  const lenisRef = useRef<Lenis | null>(null);
+  const reducedRef = useRef(false);
+  const other: Locale = lang === "ja" ? "en" : "ja";
+
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    const $ = <T extends HTMLElement = HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
+    const $$ = (sel: string) => Array.from(root.querySelectorAll<HTMLElement>(sel));
+
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    reducedRef.current = reduced;
+    const lenis = reduced ? null : new Lenis({ autoRaf: false, anchors: true, lerp: 0.085, wheelMultiplier: 0.9 });
+    lenisRef.current = lenis;
+
+    const stage = $("[data-stage]");
+    const canvas = $<HTMLCanvasElement>("[data-canvas]");
+    const sky = $("[data-sky]");
+    const opening = $("[data-opening]");
+    const bloomCap = $("[data-bloom]");
+    const fvLayer = $("[data-fv-layer]");
+    const fvParts = $$("[data-fv]");
+    const chars = $$("[data-char]");
+    const clock = $("[data-clock]");
+    const countdown = $("[data-countdown]");
+    const seedCount = $("[data-seedcount]");
+    const chapterEl = $("[data-chapter]");
+    const railDot = $("[data-rail-dot]");
+    const railItems = $$("[data-rail-item]");
+    const rail = $("[data-rail]");
+    const skipBtn = $("[data-skip]");
+    const hint = $("[data-hint]");
+    const panels = $$("[data-panel]").map((el) => ({
+      el,
+      inner: el.querySelector<HTMLElement>("[data-panel-inner]")!,
+      ghost: el.querySelector<HTMLElement>(".fold-ghost")!,
+      shadow: el.querySelector<HTMLElement>("[data-shadow]")!,
+      b0: el.querySelector<HTMLElement>('[data-band="0"]')!,
+      b2: el.querySelector<HTMLElement>('[data-band="2"]')!,
+      s0: el.querySelector<HTMLElement>('[data-shade="0"]')!,
+      s2: el.querySelector<HTMLElement>('[data-shade="2"]')!,
+      bh: 0,
+    }));
+
+    const mono =
+      getComputedStyle(document.documentElement).getPropertyValue("--font-geist-mono").trim() || "ui-monospace, monospace";
+
+    /* the 3D world loads in the background; until then the CSS sky stands in */
+    let world: World | null = null;
+    let disposed = false;
+    const params = new URLSearchParams(location.search);
+    const low =
+      params.get("quality") === "low" ||
+      (params.get("quality") !== "high" &&
+        ((matchMedia("(pointer: coarse)").matches && Math.min(screen.width, screen.height) < 900) ||
+          (navigator.hardwareConcurrency || 8) <= 4));
+    import("./three/World")
+      .then(({ World }) => {
+        if (disposed) return;
+        try {
+          world = new World(canvas, { low, mono, reduced, snap: params.has("snap") });
+          world.resize(W, H);
+          if (params.has("debug")) (window as unknown as { __sfWorld?: World }).__sfWorld = world;
+        } catch (err) {
+          console.warn("3D view unavailable, showing the 2D sky instead.", err);
+          world = null;
+        }
+      })
+      .catch((err) => console.warn("3D view failed to load.", err));
+    const onContextLost = (e: Event) => {
+      e.preventDefault();
+      world = null;
+      canvas.style.opacity = "0";
+    };
+    canvas.addEventListener("webglcontextlost", onContextLost);
+
+    /* sizes */
+    let W = 0;
+    let H = 0;
+    const resize = () => {
+      W = stage.clientWidth;
+      H = stage.clientHeight;
+      world?.resize(W, H);
+      for (const p of panels) {
+        p.bh = p.ghost.offsetHeight / 3;
+        p.inner.style.setProperty("--bh", `${p.bh}px`);
+      }
+      dirty = true;
+    };
+    let dirty = true;
+    resize();
+    const ro = new ResizeObserver(resize);
+    ro.observe(stage);
+    panels.forEach((p) => ro.observe(p.ghost));
+
+    /* pointer → heliotropism and parallax, normalised to −1..1 */
+    let px = 0;
+    let py = 0;
+    let sx = 0;
+    let sy = 0;
+    let lastMove = -1e9;
+    const onPointer = (e: PointerEvent) => {
+      const r = stage.getBoundingClientRect();
+      px = clamp(((e.clientX - r.left) / r.width) * 2 - 1, -1, 1);
+      py = clamp(-(((e.clientY - r.top) / r.height) * 2 - 1), -1, 1);
+      lastMove = performance.now();
+    };
+    window.addEventListener("pointermove", onPointer, { passive: true });
+    window.addEventListener("pointerdown", onPointer, { passive: true });
+
+    let prevT = performance.now();
+    let lastP = -1;
+    let lastClock = "";
+    let lastSeeds = -1;
+    let lastChapter = -1;
+    let raf = 0;
+
+    const loop = (t: number) => {
+      lenis?.raf(t);
+      raf = requestAnimationFrame(loop);
+      const dt = Math.min(0.05, (t - prevT) / 1000);
+      prevT = t;
+
+      const rect = root.getBoundingClientRect();
+      if (rect.bottom < 0 || rect.top > window.innerHeight || !W || !H) return; // off screen: do nothing
+      const p = clamp(-rect.top / Math.max(1, rect.height - H));
+      const s = scene(p);
+
+      /* the pointer eases back to centre when idle (and on touch screens) */
+      const idle = t - lastMove > 4000;
+      const k = 1 - Math.exp(-dt * (reduced ? 20 : 2.4));
+      sx += ((idle ? 0 : px) - sx) * k;
+      sy += ((idle ? 0 : py) - sy) * k;
+
+      if (world) {
+        world.frame({ p, s, time: t / 1000, dt, pointer: { x: reduced ? 0 : sx, y: reduced ? 0 : sy } });
+        if (world.ready && canvas.style.opacity !== "1") canvas.style.opacity = "1";
+      }
+
+      // DOM writes only when the scroll position (or size) changed.
+      if (p === lastP && !dirty) return;
+      lastP = p;
+      dirty = false;
+
+      sky.style.background = `linear-gradient(180deg, ${s.skyTop} 0%, ${s.skyBottom} 100%)`;
+
+      opening.style.opacity = String(s.openingAlpha);
+      opening.style.transform = `translate3d(0, ${(1 - s.openingAlpha) * -36}px, 0)`;
+
+      bloomCap.style.opacity = String(s.bloomCaption);
+      bloomCap.style.transform = `translate3d(0, ${(1 - smooth(0.765, 0.8, p)) * 26}px, 0)`;
+
+      /* folding panels */
+      for (let i = 0; i < panels.length; i++) {
+        const P = panels[i];
+        const st = panelState(p, i);
+        P.el.style.opacity = String(st.opacity);
+        if (!st.visible) continue;
+        if (reduced) {
+          // No paper folding: the panel simply fades in and out.
+          P.el.style.opacity = String(st.opacity * (1 - Math.abs(st.open0) / 178));
+          continue;
+        }
+        P.el.style.transform = `translate3d(0, ${st.y}px, 0) rotate(${st.rot}deg)`;
+        P.b0.style.transform = `translateZ(0.6px) rotateX(${st.open0}deg)`;
+        P.b2.style.transform = `translateZ(0.3px) rotateX(${st.open2}deg)`;
+        const r0 = (st.open0 * Math.PI) / 180;
+        const r2 = (st.open2 * Math.PI) / 180;
+        P.s0.style.opacity = String(Math.abs(st.open0) < 90 ? Math.sin(Math.abs(r0)) * 0.9 : 0);
+        P.s2.style.opacity = String(Math.abs(st.open2) < 90 ? Math.sin(Math.abs(r2)) * 0.9 : 0);
+        const ext0 = Math.max(0, Math.cos(r0)) * P.bh;
+        const ext2 = Math.max(0, Math.cos(r2)) * P.bh;
+        P.shadow.style.transform = `translate3d(0, ${P.bh - ext0}px, -1px)`;
+        P.shadow.style.height = `${P.bh + ext0 + ext2}px`;
+      }
+
+      /* first view */
+      fvLayer.style.pointerEvents = s.fv > 0.6 ? "auto" : "none";
+      chars.forEach((c, j) => {
+        const a = smooth(0.88 + j * 0.0045, 0.935 + j * 0.0045, p);
+        c.style.opacity = String(a);
+        c.style.transform = `translate3d(0, ${(1 - a) * 0.55}em, 0) rotate(${(1 - a) * 8}deg)`;
+      });
+      fvParts.forEach((el) => {
+        const d = Number(el.dataset.fv) * 0.011;
+        const a = smooth(0.915 + d, 0.955 + d, p);
+        el.style.opacity = String(a);
+        el.style.transform = `translate3d(0, ${(1 - a) * 22}px, 0)`;
+      });
+      hint.style.opacity = String(smooth(0.97, 1, p));
+
+      /* HUD */
+      const clk = fmtClock(s.minutes);
+      if (clk !== lastClock) {
+        lastClock = clk;
+        clock.textContent = clk;
+        const left = Math.max(0, Math.ceil(SUNRISE_MIN - s.minutes));
+        countdown.textContent =
+          left === 0 ? ui.sunrise[lang] : `${ui.untilSunrise[lang]} ${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
+      }
+      const seedsShown = Math.min(SEED_COUNT, Math.floor(s.seeds));
+      if (seedsShown !== lastSeeds) {
+        lastSeeds = seedsShown;
+        seedCount.textContent = String(seedsShown).padStart(3, "0");
+      }
+      if (s.chapter !== lastChapter) {
+        lastChapter = s.chapter;
+        chapterEl.textContent = `${String(Math.min(Math.max(s.chapter, 0), CHAPTERS + 1)).padStart(2, "0")} / 05`;
+        railItems.forEach((el, j) => {
+          const active = s.chapter - 1 === j;
+          el.style.opacity = active ? "1" : "0.42";
+          el.dataset.active = String(active);
+        });
+      }
+      rail.style.opacity = String(1 - smooth(0.88, 0.94, p));
+      railDot.style.transform = `translate3d(0, ${p * 100}cqh, 0)`;
+      skipBtn.style.opacity = String(1 - smooth(0.9, 0.95, p));
+      skipBtn.style.pointerEvents = p > 0.93 ? "none" : "auto";
+      skipBtn.tabIndex = p > 0.93 ? -1 : 0;
+    };
+    raf = requestAnimationFrame(loop);
+
+    return () => {
+      disposed = true;
+      cancelAnimationFrame(raf);
+      canvas.removeEventListener("webglcontextlost", onContextLost);
+      world?.dispose();
+      world = null;
+      ro.disconnect();
+      window.removeEventListener("pointermove", onPointer);
+      window.removeEventListener("pointerdown", onPointer);
+      lenis?.destroy();
+      lenisRef.current = null;
+    };
+  }, [lang]);
+
+  const scrollTo = (where: "end" | "start") => {
+    const root = rootRef.current;
+    if (!root) return;
+    const target = where === "end" ? root.offsetTop + root.offsetHeight - window.innerHeight : 0;
+    const lenis = lenisRef.current;
+    if (lenis) lenis.scrollTo(target, { duration: where === "end" ? 2.8 : 2.2, easing: (x) => 1 - Math.pow(1 - x, 3) });
+    else window.scrollTo({ top: target, behavior: "instant" });
+  };
+
+  /* A keyboard user who tabs into the first view before it has appeared gets taken there. */
+  const onFvFocus = () => {
+    const root = rootRef.current;
+    if (!root) return;
+    const r = root.getBoundingClientRect();
+    if (-r.top < r.height - window.innerHeight - 4) {
+      window.scrollTo({ top: root.offsetTop + root.offsetHeight - window.innerHeight, behavior: "instant" });
+    }
+  };
+
+  return (
+    <section
+      ref={rootRef}
+      id="top"
+      aria-label={brand.name}
+      className="relative h-[680svh] lg:h-[820vh]"
+    >
+      <div data-stage className="stage sticky top-0 h-svh overflow-hidden bg-night" style={{ containerType: "size" }}>
+        {/* sky, sun, grain */}
+        <div data-sky aria-hidden className="absolute inset-0" />
+
+        {/* ── HUD ── */}
+        <header className="hud pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center justify-between px-5 pt-4 lg:px-[2.6vw] lg:pt-6">
+          <Link href={`/${lang}`} className="pointer-events-auto flex items-center gap-2.5" aria-label={brand.name}>
+            <Mark className="h-6 w-6 text-petal" />
+            <span className="font-display-en text-[15px] font-semibold tracking-[-0.02em] lg:text-[17px]">
+              Sunflower<span className="text-petal">_</span>tech
+            </span>
+          </Link>
+          <nav className="pointer-events-auto flex items-center gap-1.5 font-mono text-[10.5px] uppercase tracking-[0.12em] lg:gap-2 lg:text-[11px] lg:tracking-[0.16em]">
+            <Link
+              href={`/${other}`}
+              hrefLang={other}
+              onClick={() => {
+                document.cookie = `NEXT_LOCALE=${other}; path=/; max-age=31536000; samesite=lax`;
+              }}
+              lang={other}
+              className="whitespace-nowrap rounded-full border border-[var(--hud-line)] px-3 py-2 transition-colors hover:border-[var(--hud)] lg:px-3.5"
+            >
+              {ui.switchTo[lang]}
+            </Link>
+            <button
+              data-skip
+              type="button"
+              onClick={() => scrollTo("end")}
+              className="whitespace-nowrap rounded-full bg-[var(--hud)] px-3 py-2 text-[var(--hud-inv)] lg:px-3.5"
+            >
+              <span className="sm:hidden">{ui.skipShort[lang]}</span>
+              <span className="hidden sm:inline">{ui.skip[lang]}</span>
+            </button>
+          </nav>
+        </header>
+
+<canvas
+          data-canvas
+          aria-hidden
+          className="absolute inset-0 h-full w-full transition-opacity duration-[1400ms] ease-out"
+          style={{ opacity: 0 }}
+        />
+        {/* soft shading so text stays legible over the photograph-like scene */}
+        <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_55%,rgb(5_6_12/0.35)_100%)]" />
+
+        {/* opening */}
+        <div
+          data-opening
+          className="js-anim pointer-events-none absolute inset-x-0 top-[53svh] px-6 text-center lg:top-[58vh]"
+        >
+          <p className="hud-dim font-mono text-[11px] uppercase tracking-[0.28em]">{intro.time[lang]}</p>
+          <p className="font-display hud mt-5 whitespace-pre-line text-[30px] font-bold leading-[1.3] tracking-[-0.01em] lg:text-[44px]">
+            {intro.title[lang]}
+          </p>
+          <p lang={other} className={`hud-dim mt-3 text-[14px] ${other === "en" ? "font-display-en italic" : "font-display-ja"}`}>
+            {intro.title[other].replace("\n", " ")}
+          </p>
+          <p className="hud-dim mt-10 flex flex-col items-center gap-3 font-mono text-[10.5px] uppercase tracking-[0.24em]">
+            {intro.cue[lang]}
+            <span className="relative block h-12 w-px overflow-hidden bg-[var(--hud-line)]">
+              <span className="absolute inset-x-0 top-0 h-1/2 animate-[cue_2.2s_ease-in-out_infinite] bg-[var(--hud)] motion-reduce:animate-none" />
+            </span>
+          </p>
+        </div>
+
+        {/* chapters */}
+        {chapters.map((ch, i) => (
+          <FoldPanel key={ch.id} ch={ch} lang={lang} index={i} />
+        ))}
+
+        {/* bloom caption */}
+        <p
+          data-bloom
+          className={`js-anim font-display hud pointer-events-none absolute text-[34px] font-bold lg:text-[56px] ${
+            lang === "ja"
+              ? "inset-x-0 bottom-[19svh] text-center tracking-[0.12em] lg:inset-x-auto lg:bottom-auto lg:left-[9vw] lg:top-[18vh] lg:[writing-mode:vertical-rl]"
+              : "inset-x-0 bottom-[19svh] text-center italic lg:inset-x-auto lg:bottom-[16vh] lg:left-[7vw] lg:text-left"
+          }`}
+          style={{ opacity: 0 }}
+        >
+          {intro.bloom[lang]}
+        </p>
+
+        {/* ── first view ── */}
+        <div
+          data-fv-layer
+          onFocusCapture={onFvFocus}
+          className="pointer-events-none absolute inset-0 flex flex-col justify-end px-5 pb-[84px] lg:justify-center lg:px-[6vw] lg:pb-0"
+        >
+          <div
+            data-fv="0"
+            aria-hidden
+            className="js-anim pointer-events-none absolute inset-x-0 bottom-0 h-[64svh] bg-[linear-gradient(to_bottom,rgb(6_7_12/0)_0%,rgb(6_7_12/0.62)_38%,rgb(6_7_12/0.8)_100%)] lg:inset-y-0 lg:left-0 lg:right-auto lg:h-auto lg:w-[64vw] lg:bg-[linear-gradient(to_right,rgb(6_7_12/0.62)_0%,rgb(6_7_12/0.38)_55%,rgb(6_7_12/0)_100%)]"
+          />
+          <div className="relative lg:max-w-[56vw]">
+            <p data-fv="0" className="js-anim flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[10.5px] uppercase tracking-[0.22em] text-cream/65">
+              <span className="text-cream">{hero.kicker[lang]}</span>
+              <span aria-hidden className="hidden h-px w-10 bg-cream/30 sm:block" />
+              <span>{brand.disciplines[lang]}</span>
+            </p>
+            <h1 className="font-display-en mt-3 text-[13.2vw] font-semibold leading-[0.92] tracking-[-0.045em] text-cream [text-shadow:0_2px_30px_rgb(0_0_0/0.35)] lg:mt-5 lg:text-[min(8.4vw,15.5vh)]">
+              <span className="sr-only">{brand.name}</span>
+              <span aria-hidden>
+                {WORDMARK.map((c, i) => (
+                  <span
+                    key={i}
+                    data-char
+                    className={`fv-char js-anim ${c === "_" ? "text-petal" : ""}`}
+                    style={{ opacity: 0 }}
+                  >
+                    {c}
+                  </span>
+                ))}
+              </span>
+            </h1>
+            <p data-fv="1" className="js-anim mt-5 lg:mt-8">
+              <span className="font-display block text-[25px] font-bold leading-[1.3] text-cream [text-shadow:0_1px_18px_rgb(0_0_0/0.4)] lg:text-[clamp(28px,2.9vw,46px)]">
+                {hero.tagline[lang]}
+              </span>
+              <span
+                lang={other}
+                className={`mt-1 block text-[14px] text-cream/75 lg:text-[17px] ${other === "en" ? "font-display-en italic" : "font-display-ja"}`}
+              >
+                {hero.tagline[other]}
+              </span>
+            </p>
+            <p data-fv="2" className="js-anim mt-4 max-w-[34em] text-[13.5px] leading-[1.85] text-cream/85 lg:mt-6 lg:text-[15px]">
+              {hero.lead[lang]}
+            </p>
+            <div data-fv="3" className="js-anim mt-6 flex flex-wrap items-center gap-3 lg:mt-9">
+              <a
+                href="#works"
+                className="group inline-flex items-center gap-3 rounded-full bg-cream px-6 py-3.5 text-[14px] font-medium text-ink transition-colors hover:bg-white"
+              >
+                {hero.ctaWorks[lang]}
+                <span aria-hidden className="transition-transform group-hover:translate-y-0.5">↓</span>
+              </a>
+              <a
+                href="#contact"
+                className="group inline-flex items-center gap-3 rounded-full border border-cream/40 px-6 py-3.5 text-[14px] font-medium text-cream backdrop-blur-[2px] transition-colors hover:border-cream"
+              >
+                {hero.ctaContact[lang]}
+                <span aria-hidden className="transition-transform group-hover:translate-x-0.5">→</span>
+              </a>
+              <button
+                type="button"
+                onClick={() => scrollTo("start")}
+                className="ml-1 font-mono text-[11px] uppercase tracking-[0.18em] text-cream/70 underline decoration-cream/30 underline-offset-4 hover:text-cream"
+              >
+                {ui.replay[lang]}
+              </button>
+            </div>
+          </div>
+        </div>
+
+
+        <div
+          aria-hidden
+          className="hud pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between px-5 pb-4 font-mono text-[10.5px] uppercase tracking-[0.18em] lg:px-[2.6vw] lg:pb-6"
+        >
+          <div className="flex items-baseline gap-3">
+            <span data-clock className="text-[20px] tracking-[0.04em] lg:text-[26px]">
+              04:30
+            </span>
+            <span data-countdown className="hud-dim hidden sm:inline">
+              {ui.untilSunrise[lang]} 1:42
+            </span>
+          </div>
+          <div className="flex items-baseline gap-4 lg:gap-6">
+            <span className="hidden lg:inline">
+              <span className="hud-dim">θ </span>137.508°
+            </span>
+            <span className="whitespace-nowrap">
+              <span className="hud-dim">{ui.seeds[lang]} </span>
+              <span data-seedcount>001</span>
+              <span className="hud-dim">/{SEED_COUNT}</span>
+            </span>
+            <span data-chapter className="whitespace-nowrap">
+              00 / 05
+            </span>
+          </div>
+        </div>
+
+        {/* chapter rail (desktop) */}
+        <div
+          data-rail
+          aria-hidden
+          className="hud pointer-events-none absolute right-[2.6vw] top-1/2 hidden h-[38vh] -translate-y-1/2 xl:block"
+        >
+          <div className="relative h-full w-px bg-[var(--hud-line)]" style={{ containerType: "size" }}>
+            <span data-rail-dot className="absolute -left-[3px] top-0 block h-[7px] w-[7px] -translate-y-1/2 rounded-full bg-petal" />
+          </div>
+          {RAIL.map((r) => (
+            <div
+              key={r.en}
+              data-rail-item
+              className="absolute right-4 -translate-y-1/2 text-right font-mono text-[10px] uppercase tracking-[0.18em] transition-opacity duration-500"
+              style={{ top: `${r.at * 100}%`, opacity: 0.42 }}
+            >
+              <span className="mr-2">{lang === "ja" ? r.ja : r.en}</span>
+              <span className="hud-dim">{lang === "ja" ? r.en : r.ja}</span>
+            </div>
+          ))}
+        </div>
+
+        <p
+          data-hint
+          aria-hidden
+          className="pointer-events-none absolute bottom-[54px] right-5 hidden max-w-[20em] text-right font-mono text-[10.5px] leading-relaxed tracking-[0.08em] text-cream/70 lg:bottom-[72px] lg:right-[2.6vw] lg:block"
+          style={{ opacity: 0 }}
+        >
+          <span className="pointer-coarse:hidden">{hero.hint[lang]}</span>
+          <span className="hidden pointer-coarse:inline">{hero.hintTouch[lang]}</span>
+        </p>
+      </div>
+    </section>
+  );
+}
