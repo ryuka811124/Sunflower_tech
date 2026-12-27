@@ -155,7 +155,14 @@ export function SunriseIntro({ lang }: { lang: Locale }) {
       sy += ((idle ? 0 : py) - sy) * k;
 
       if (world) {
-        world.frame({ p, s, time: t / 1000, dt, pointer: { x: reduced ? 0 : sx, y: reduced ? 0 : sy } });
+        world.frame({
+          p,
+          s,
+          time: t / 1000,
+          dt,
+          pointer: { x: reduced ? 0 : sx, y: reduced ? 0 : sy },
+          cursor: idle || reduced ? null : { x: px, y: py },
+        });
         if (world.ready && canvas.style.opacity !== "1") canvas.style.opacity = "1";
       }
 
@@ -374,22 +381,22 @@ export function SunriseIntro({ lang }: { lang: Locale }) {
           <div
             data-fv="0"
             aria-hidden
-            className="js-anim pointer-events-none absolute inset-x-0 bottom-0 h-[64svh] bg-[linear-gradient(to_bottom,rgb(6_7_12/0)_0%,rgb(6_7_12/0.62)_38%,rgb(6_7_12/0.8)_100%)] lg:inset-y-0 lg:left-0 lg:right-auto lg:h-auto lg:w-[64vw] lg:bg-[linear-gradient(to_right,rgb(6_7_12/0.62)_0%,rgb(6_7_12/0.38)_55%,rgb(6_7_12/0)_100%)]"
+            className="js-anim pointer-events-none absolute inset-x-0 bottom-0 h-[66svh] bg-[linear-gradient(to_bottom,rgb(9_4_22/0)_0%,rgb(9_4_22/0.62)_38%,rgb(9_4_22/0.84)_100%)] lg:inset-y-0 lg:left-0 lg:right-auto lg:h-auto lg:w-[62vw] lg:bg-[linear-gradient(to_right,rgb(9_4_22/0.66)_0%,rgb(9_4_22/0.4)_55%,rgb(9_4_22/0)_100%)]"
           />
           <div className="relative lg:max-w-[56vw]">
             <p data-fv="0" className="js-anim flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[10.5px] uppercase tracking-[0.22em] text-cream/65">
               <span className="text-cream">{hero.kicker[lang]}</span>
-              <span aria-hidden className="hidden h-px w-10 bg-cream/30 sm:block" />
+              <span aria-hidden className="hidden h-px w-10 bg-[linear-gradient(90deg,#ffd27a,transparent)] sm:block" />
               <span>{brand.disciplines[lang]}</span>
             </p>
-            <h1 className="font-display-en mt-3 text-[13.2vw] font-semibold leading-[0.92] tracking-[-0.045em] text-cream [text-shadow:0_2px_30px_rgb(0_0_0/0.35)] lg:mt-5 lg:text-[min(8.4vw,15.5vh)]">
+            <h1 className="font-display-en mt-3 text-[13.2vw] font-semibold leading-[0.98] tracking-[-0.045em] text-cream [filter:drop-shadow(0_0_26px_rgb(255_160_70/0.32))_drop-shadow(0_2px_2px_rgb(20_6_30/0.5))] lg:mt-5 lg:text-[min(8.4vw,15.5vh)]">
               <span className="sr-only">{brand.name}</span>
               <span aria-hidden>
                 {WORDMARK.map((c, i) => (
                   <span
                     key={i}
                     data-char
-                    className={`fv-char js-anim ${c === "_" ? "text-petal" : ""}`}
+                    className={`fv-char js-anim ${c === "_" ? "fv-rose" : "fv-gold"}`}
                     style={{ opacity: 0 }}
                   >
                     {c}
@@ -414,14 +421,14 @@ export function SunriseIntro({ lang }: { lang: Locale }) {
             <div data-fv="3" className="js-anim mt-6 flex flex-wrap items-center gap-3 lg:mt-9">
               <a
                 href="#works"
-                className="group inline-flex items-center gap-3 rounded-full bg-cream px-6 py-3.5 text-[14px] font-medium text-ink transition-colors hover:bg-white"
+                className="group inline-flex items-center gap-3 rounded-full bg-[linear-gradient(135deg,#fff0c4_0%,#ffbf5a_50%,#ff7f5c_100%)] px-6 py-3.5 text-[14px] font-semibold text-ink shadow-[0_10px_34px_-10px_rgb(255_140_60/0.75),inset_0_1px_0_rgb(255_255_255/0.6)] transition-[filter,box-shadow] hover:brightness-110 hover:shadow-[0_12px_40px_-8px_rgb(255_150_70/0.9),inset_0_1px_0_rgb(255_255_255/0.6)]"
               >
                 {hero.ctaWorks[lang]}
                 <span aria-hidden className="transition-transform group-hover:translate-y-0.5">↓</span>
               </a>
               <a
                 href="#contact"
-                className="group inline-flex items-center gap-3 rounded-full border border-cream/40 px-6 py-3.5 text-[14px] font-medium text-cream backdrop-blur-[2px] transition-colors hover:border-cream"
+                className="group inline-flex items-center gap-3 rounded-full border border-white/25 bg-white/[0.06] px-6 py-3.5 text-[14px] font-medium text-cream backdrop-blur-md transition-colors hover:border-[#ffd27a]/70 hover:bg-white/10"
               >
                 {hero.ctaContact[lang]}
                 <span aria-hidden className="transition-transform group-hover:translate-x-0.5">→</span>

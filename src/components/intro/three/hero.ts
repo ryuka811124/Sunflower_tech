@@ -15,6 +15,7 @@ import {
   Matrix4,
   Mesh,
   MeshDepthMaterial,
+  MeshPhysicalMaterial,
   MeshStandardMaterial,
   Object3D,
   PointLight,
@@ -204,6 +205,7 @@ export interface HeroInput {
   night: number;
   faceTarget: Vector3; // world point the head turns toward
   backlight: number; // 0..1 how much the sun shines through the petals
+  glow: number; // 0..1 the florets' inner light
   reduced: boolean;
   snap?: boolean;
 }
@@ -234,7 +236,8 @@ export class HeroSunflower {
   private guide: Line;
   private guideArc: Line;
   private guideLabel: Sprite;
-  private petalMat: MeshStandardMaterial;
+  private petalMat: MeshPhysicalMaterial;
+  private floretUniforms = { uTime: { value: 0 }, uGlow: { value: 0 } };
   private textures: Texture[] = [];
   private curve = new CatmullRomCurve3([new Vector3(), new Vector3(0, 0.1, 0), new Vector3(0, 0.2, 0), new Vector3(0, 0.3, 0)]);
 
@@ -254,7 +257,7 @@ export class HeroSunflower {
     const discGeo = new SphereGeometry(HEAD_R * 1.01, 56, 14, 0, Math.PI * 2, 0, Math.PI / 2);
     discGeo.rotateX(Math.PI / 2);
     discGeo.scale(1, 1, DOME);
-    this.disc = new Mesh(discGeo, new MeshStandardMaterial({ color: "#1c160b", roughness: 0.95 }));
+    this.disc = new Mesh(discGeo, new MeshStandardMaterial({ color: "#0d0603", roughness: 0.6, emissive: new Color("#3a0e02"), emissiveIntensity: 0.6 }));
     this.disc.receiveShadow = true;
     this.disc.castShadow = true;
     this.head.add(this.disc);
@@ -262,14 +265,44 @@ export class HeroSunflower {
     const backGeo = new SphereGeometry(HEAD_R * 1.0, 48, 12, 0, Math.PI * 2, 0, Math.PI / 2);
     backGeo.rotateX(-Math.PI / 2);
     backGeo.scale(1, 1, 0.42);
-    this.back = new Mesh(backGeo, new MeshStandardMaterial({ color: "#3d5a25", roughness: 0.8 }));
+    this.back = new Mesh(backGeo, new MeshPhysicalMaterial({ color: "#0b4a2a", roughness: 0.35, clearcoat: 1, clearcoatRoughness: 0.2 }));
     this.back.castShadow = true;
     this.head.add(this.back);
 
     // Florets: one capsule per seed, at the golden angle, on the domed disc.
     const floretGeo = new CapsuleGeometry(0.0054, 0.004, 2, 7);
     floretGeo.rotateX(Math.PI / 2);
-    this.florets = new InstancedMesh(floretGeo, new MeshStandardMaterial({ roughness: 0.42 }), SEED_COUNT);
+    // Each floret carries its own light: waves run out from the centre and along the 21 and 34 spirals.
+    const floretMat = new MeshStandardMaterial({ roughness: 0.32, metalness: 0.2 });
+    floretMat.onBeforeCompile = (sh) => {
+      Object.assign(sh.uniforms, this.floretUniforms);
+      sh.vertexShader = sh.vertexShader
+        .replace(
+          "#include <common>",
+          `#include <common>
+          uniform float uTime;
+          uniform float uGlow;
+          varying vec3 vGlow;`,
+        )
+        .replace(
+          "#include <color_vertex>",
+          `#include <color_vertex>
+          {
+            float fi = float(gl_InstanceID);
+            float ur = sqrt((fi + 0.5) / ${SEED_COUNT}.0);
+            float ring = pow(0.5 + 0.5 * sin(ur * 19.0 - uTime * 2.4), 6.0);
+            float d21 = abs(mod(mod(fi, 21.0) - uTime * 2.6 + 10.5, 21.0) - 10.5);
+            float d34 = abs(mod(mod(fi, 34.0) + uTime * 1.9 + 17.0, 34.0) - 17.0);
+            float arms = exp(-d21 * d21 * 0.5) + 0.7 * exp(-d34 * d34 * 0.5);
+            vec3 ember = mix(vec3(2.2, 0.75, 0.12), vec3(2.4, 1.5, 0.5), smoothstep(0.75, 1.0, ur));
+            vGlow = ember * uGlow * (0.12 + 0.55 * ring + 0.9 * arms);
+          }`,
+        );
+      sh.fragmentShader = sh.fragmentShader
+        .replace("#include <common>", "#include <common>\nvarying vec3 vGlow;")
+        .replace("#include <emissivemap_fragment>", "totalEmissiveRadiance = vGlow;");
+    };
+    this.florets = new InstancedMesh(floretGeo, floretMat, SEED_COUNT);
     this.florets.instanceMatrix.setUsage(DynamicDrawUsage);
     this.florets.castShadow = false;
     this.florets.receiveShadow = true;
@@ -285,9 +318,9 @@ export class HeroSunflower {
       const n = new Vector3(x / (HEAD_R * HEAD_R), y / (HEAD_R * HEAD_R), z / (c * c)).normalize();
       this.floretBase.push({ p: new Vector3(x, y, z), n: new Quaternion().setFromUnitVectors(Z_AXIS, n), s: 0.72 + 0.5 * ur });
       // centre: green, closed florets → dark brown seeds → outer ring of open florets with pollen
-      if (ur < 0.2) col.set("#6f7128").lerp(new Color("#3a3215"), ur / 0.2);
-      else if (ur < 0.8) col.set(fr() < 0.5 ? "#4b2a15" : "#5e3619").offsetHSL(0, 0, (fr() - 0.5) * 0.06);
-      else col.set(fr() < 0.6 ? "#a86a14" : "#d8a021").lerp(new Color("#2e1a0d"), smooth(0.92, 0.8, ur) * 0.5);
+      if (ur < 0.2) col.set("#3d4a12").lerp(new Color("#2a1406"), ur / 0.2);
+      else if (ur < 0.8) col.set(fr() < 0.5 ? "#3a1405" : "#521c06").offsetHSL(0, 0, (fr() - 0.5) * 0.05);
+      else col.set(fr() < 0.6 ? "#d07010" : "#ffb020").lerp(new Color("#3a1405"), smooth(0.92, 0.8, ur) * 0.5);
       this.florets.setColorAt(i, col);
     }
     this.florets.count = 0;
@@ -297,7 +330,7 @@ export class HeroSunflower {
     const bractGeo = petalGeometry(0.085, 0.042, 0.25, 0.1, 9);
     this.bracts = new InstancedMesh(
       bractGeo,
-      new MeshStandardMaterial({ map: bractTex, side: DoubleSide, roughness: 0.75 }),
+      new MeshPhysicalMaterial({ map: bractTex, side: DoubleSide, roughness: 0.38, clearcoat: 0.8, sheen: 0.6, sheenColor: new Color("#ffd27a") }),
       34,
     );
     this.bracts.castShadow = true;
@@ -311,13 +344,21 @@ export class HeroSunflower {
     }));
     this.head.add(this.bracts);
 
-    this.petalMat = new MeshStandardMaterial({
+    // Molten-gold petals with a thin-film sheen that shifts toward rose and green at grazing angles.
+    this.petalMat = new MeshPhysicalMaterial({
       map: petalTex,
       side: DoubleSide,
-      roughness: 0.5,
-      emissive: new Color("#ff9d1c"),
+      roughness: 0.34,
+      emissive: new Color("#ff8a1a"),
       emissiveMap: petalTex,
       emissiveIntensity: 0,
+      iridescence: 0.75,
+      iridescenceIOR: 1.35,
+      iridescenceThicknessMinimum: 180,
+      iridescenceThicknessMaximum: 520,
+      sheen: 0.7,
+      sheenRoughness: 0.4,
+      sheenColor: new Color("#ffe2a0"),
     });
     const petalDepth = new MeshDepthMaterial({ depthPacking: RGBADepthPacking });
     const rings: [number, number, number, number][] = [
@@ -347,13 +388,23 @@ export class HeroSunflower {
     });
 
     /* ── stem and leaves ── */
-    this.stemMesh = new Mesh(this.stem.geometry, new MeshStandardMaterial({ color: "#4c7a2e", roughness: 0.7 }));
+    this.stemMesh = new Mesh(this.stem.geometry, new MeshPhysicalMaterial({ color: "#0f6b3e", roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.15, emissive: new Color("#04301a"), emissiveIntensity: 0.5 }));
     this.stemMesh.castShadow = true;
     this.stemMesh.receiveShadow = true;
     this.group.add(this.stemMesh);
 
     const leafGeo = leafGeometry();
-    const leafMat = new MeshStandardMaterial({ map: leafTex, alphaTest: 0.5, side: DoubleSide, roughness: 0.78 });
+    const leafMat = new MeshPhysicalMaterial({
+      map: leafTex,
+      alphaTest: 0.5,
+      side: DoubleSide,
+      roughness: 0.66,
+      clearcoat: 0.1,
+      clearcoatRoughness: 0.7,
+      emissive: new Color("#ffb347"),
+      emissiveMap: leafTex,
+      emissiveIntensity: 0.08,
+    });
     const leafDepth = new MeshDepthMaterial({ depthPacking: RGBADepthPacking, map: leafTex, alphaTest: 0.5 });
     const leafSpecs = [0.14, 0.25, 0.36, 0.47, 0.58, 0.69, 0.79];
     leafSpecs.forEach((t, k) => {
@@ -368,7 +419,7 @@ export class HeroSunflower {
     });
 
     /* ── the single seed of the opening ── */
-    this.seedMat = new MeshStandardMaterial({ map: husk, roughness: 0.6, emissive: new Color("#ff9a3c"), emissiveIntensity: 0 });
+    this.seedMat = new MeshStandardMaterial({ map: husk, roughness: 0.4, emissive: new Color("#ffb347"), emissiveMap: husk, emissiveIntensity: 0 });
     this.seed = new Mesh(new SphereGeometry(1, 28, 14), this.seedMat);
     this.seed.scale.set(0.0085, 0.02, 0.005);
     this.seed.rotation.set(Math.PI / 2 - 0.5, 0.35, 0.9);
@@ -376,7 +427,7 @@ export class HeroSunflower {
     this.seed.castShadow = true;
     this.group.add(this.seed);
     this.seedGlow = new Sprite(
-      new SpriteMaterial({ map: glow, color: "#ffc070", transparent: true, blending: AdditiveBlending, depthWrite: false }),
+      new SpriteMaterial({ map: glow, color: "#ffc070", transparent: true, blending: AdditiveBlending, depthWrite: false, depthTest: false }),
     );
     this.seedGlow.scale.setScalar(0.08);
     this.seedGlow.position.set(0, 0.02, 0);
@@ -514,7 +565,9 @@ export class HeroSunflower {
       mesh.instanceMatrix.needsUpdate = true;
       mesh.visible = s.bracts > 0.3;
     });
-    this.petalMat.emissiveIntensity = s.backlight * 0.35;
+    this.petalMat.emissiveIntensity = 0.17 + s.backlight * 0.24 + s.bloom * 0.04;
+    this.floretUniforms.uTime.value = s.time;
+    this.floretUniforms.uGlow.value = s.glow;
 
     /* the opening seed and its glow */
     const seedOn = 1 - smooth(0.0, 0.05, s.stem);
@@ -522,12 +575,13 @@ export class HeroSunflower {
     this.seed.scale.set(0.0095 * seedOn, 0.024 * seedOn, 0.0058 * seedOn);
     const pulse = s.reduced ? 1 : 0.8 + 0.2 * Math.sin(s.time * 2.1);
     const glowAmt = Math.max(s.opening, seedOn * 0.6) * s.night;
-    (this.seedGlow.material as SpriteMaterial).opacity = glowAmt * 0.12 * pulse;
-    this.seedMat.emissiveIntensity = glowAmt * 0.035 * pulse;
+    (this.seedGlow.material as SpriteMaterial).opacity = glowAmt * 0.35 * pulse;
+    this.seedMat.emissiveIntensity = glowAmt * 0.9 * pulse;
     this.seedGlow.visible = glowAmt > 0.01;
-    this.seedGlow.position.copy(stemVisible ? this.headCenter : this.seed.position).y += 0.015;
-    this.seedGlow.scale.setScalar(0.05 + 0.015 * pulse);
-    this.seedLight.intensity = glowAmt * 0.045 * pulse;
+    this.seedGlow.position.copy(stemVisible ? this.headCenter : this.seed.position);
+    if (stemVisible) this.seedGlow.position.y += 0.015;
+    this.seedGlow.scale.setScalar(0.035 + 0.01 * pulse);
+    this.seedLight.intensity = glowAmt * 0.35 * pulse;
     this.seedLight.position.copy(this.seedGlow.position).add(_v.set(0.04, 0.1, 0.05));
 
     /* overlay for the "design" chapter */
