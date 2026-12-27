@@ -91,14 +91,14 @@ export function createHalo() {
 
   return {
     group,
-    update(time: number, amount: number) {
+    /** spin: an angle that runs faster while the bud charges; scale: the rings close in, then fly out */
+    update(spin: number, amount: number, scale: number) {
       group.visible = amount > 0.005;
       if (!group.visible) return;
-      const grow = 0.6 + 0.4 * amount;
-      group.scale.setScalar(grow);
-      flat.rotation.z = time * 0.05;
-      tickMesh.rotation.z = -time * 0.09;
-      orbits.forEach((o) => (o.pivot.rotation.z = time * o.speed));
+      group.scale.setScalar(scale);
+      flat.rotation.z = spin * 0.05;
+      tickMesh.rotation.z = -spin * 0.09;
+      orbits.forEach((o) => (o.pivot.rotation.z = spin * o.speed));
       materials.forEach((m) => {
         m.userData.base ??= m.opacity;
         m.opacity = (m.userData.base as number) * amount;

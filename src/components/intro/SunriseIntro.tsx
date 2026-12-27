@@ -6,10 +6,11 @@ import { useEffect, useRef } from "react";
 import { brand, chapters, hero, intro, ui, type Locale } from "@/content/dictionary";
 import { Mark } from "@/components/Mark";
 import { FoldPanel } from "./FoldPanel";
-import { CHAPTERS, SEED_COUNT, SUNRISE_MIN, clamp, fmtClock, panelState, scene, smooth } from "./timeline";
+import { CHAPTERS, SEED_COUNT, SUNRISE_MIN, WORDMARK_P, clamp, fmtClock, panelState, scene, smooth } from "./timeline";
 import type { World } from "./three/World";
 
-const WORDMARK = brand.name.split("");
+/** The wordmark, split either side of the flower. (Its accessible name stays brand.name.) */
+const WORDS = ["Sunflower", "Tech"];
 const RAIL = [
   { ja: "種", en: "Seed", at: 0.08 },
   { ja: "観察", en: "Observe", at: 0.25 },
@@ -43,6 +44,8 @@ export function SunriseIntro({ lang }: { lang: Locale }) {
     const fvLayer = $("[data-fv-layer]");
     const fvParts = $$("[data-fv]");
     const chars = $$("[data-char]");
+    const glyphs = $$("[data-glyph]");
+    const mark = $("[data-mark]");
     const clock = $("[data-clock]");
     const countdown = $("[data-countdown]");
     const seedCount = $("[data-seedcount]");
@@ -80,7 +83,8 @@ export function SunriseIntro({ lang }: { lang: Locale }) {
       .then(({ World }) => {
         if (disposed) return;
         try {
-          world = new World(canvas, { low, mono, reduced, snap: params.has("snap") });
+          const fx = params.get("fx");
+          world = new World(canvas, { low, mono, reduced, snap: params.has("snap"), fxTime: fx === null ? undefined : Number(fx) });
           world.resize(W, H);
           if (params.has("debug")) (window as unknown as { __sfWorld?: World }).__sfWorld = world;
         } catch (err) {
@@ -99,10 +103,30 @@ export function SunriseIntro({ lang }: { lang: Locale }) {
     /* sizes */
     let W = 0;
     let H = 0;
+    /* Each letter is painted with sunlight centred on the sun's place on screen:
+       give every glyph its offset within the stage, so the light is continuous across them. */
+    const layoutGlyphs = () => {
+      for (const g of glyphs) {
+        let x = 0;
+        let y = 0;
+        let e: HTMLElement | null = g;
+        while (e && e !== stage) {
+          x += e.offsetLeft;
+          y += e.offsetTop;
+          e = e.offsetParent as HTMLElement | null;
+        }
+        g.style.setProperty("--gx", `${x}px`);
+        g.style.setProperty("--gy", `${y}px`);
+      }
+    };
     const resize = () => {
       W = stage.clientWidth;
       H = stage.clientHeight;
       world?.resize(W, H);
+      stage.style.setProperty("--stage-w", `${W}px`);
+      stage.style.setProperty("--stage-h", `${H}px`);
+      stage.style.setProperty("--rays-on", "1");
+      layoutGlyphs();
       for (const p of panels) {
         p.bh = p.ghost.offsetHeight / 3;
         p.inner.style.setProperty("--bh", `${p.bh}px`);
@@ -111,6 +135,77 @@ export function SunriseIntro({ lang }: { lang: Locale }) {
     };
     let dirty = true;
     resize();
+    document.fonts?.ready.then(() => !disposed && layoutGlyphs());
+
+    /* The wordmark strikes in, one letter at a time, each blow a flash of light. */
+    let markOn = false;
+    let markAnims: Animation[] = [];
+    let markTimers: number[] = [];
+    const resetMark = () => {
+      markTimers.forEach((t) => clearTimeout(t));
+      markAnims.forEach((a) => a.cancel());
+      markTimers = [];
+      markAnims = [];
+      mark.classList.remove("fv-lit");
+      chars.forEach((c) => (c.style.opacity = "0"));
+    };
+    const playMark = () => {
+      layoutGlyphs();
+      if (reduced) {
+        chars.forEach((c) => (c.style.opacity = "1"));
+        mark.classList.add("fv-lit");
+        return;
+      }
+      chars.forEach((c, j) => {
+        const tech = c.dataset.w === "1";
+        const last = j === chars.length - 1;
+        const delay = j * 92 + (tech ? 260 : 0); // a beat before "Tech"
+        markTimers.push(
+          window.setTimeout(() => {
+            c.style.opacity = "1";
+            markAnims.push(
+              c.animate(
+                [
+                  { opacity: 0, transform: `translate3d(0,-0.1em,0) scale(${tech ? 3.2 : 2.6})`, filter: "blur(12px) brightness(4)" },
+                  { opacity: 1, transform: "translate3d(0,0.02em,0) scale(0.9)", filter: "blur(0px) brightness(3)", offset: 0.3 },
+                  { opacity: 1, transform: "translate3d(0,0,0) scale(1.05)", filter: "blur(0px) brightness(1.8)", offset: 0.52 },
+                  { opacity: 1, transform: "translate3d(0,0,0) scale(1)", filter: "blur(0px) brightness(1)" },
+                ],
+                { duration: 640, easing: "cubic-bezier(.22,.9,.3,1)", fill: "both" },
+              ),
+            );
+            const flare = c.querySelector(".fv-flare");
+            if (flare)
+              markAnims.push(
+                flare.animate(
+                  [
+                    { opacity: 0, transform: "scale(0.3)" },
+                    { opacity: 1, transform: "scale(1)", offset: 0.16 },
+                    { opacity: 0, transform: "scale(1.8)" },
+                  ],
+                  { duration: 720, easing: "ease-out" },
+                ),
+              );
+            const word = c.closest<HTMLElement>("[data-word]");
+            if (word)
+              markAnims.push(
+                word.animate(
+                  [
+                    { transform: "translate3d(0,0,0)" },
+                    { transform: "translate3d(-0.03em,0.025em,0)" },
+                    { transform: "translate3d(0.02em,-0.012em,0)" },
+                    { transform: "translate3d(0,0,0)" },
+                  ],
+                  { duration: 200 },
+                ),
+              );
+            world?.kick(last ? 0.9 : tech ? 0.45 : 0.3);
+          }, delay),
+        );
+      });
+      // when the last letter has landed, a sweep of sunlight runs across the whole mark
+      markTimers.push(window.setTimeout(() => mark.classList.add("fv-lit"), chars.length * 92 + 260 + 420));
+    };
     const ro = new ResizeObserver(resize);
     ro.observe(stage);
     panels.forEach((p) => ro.observe(p.ghost));
@@ -136,6 +231,8 @@ export function SunriseIntro({ lang }: { lang: Locale }) {
     let lastSeeds = -1;
     let lastChapter = -1;
     let raf = 0;
+    let sunX = -1;
+    let sunY = -1;
 
     const loop = (t: number) => {
       lenis?.raf(t);
@@ -164,6 +261,18 @@ export function SunriseIntro({ lang }: { lang: Locale }) {
           cursor: idle || reduced ? null : { x: px, y: py },
         });
         if (world.ready && canvas.style.opacity !== "1") canvas.style.opacity = "1";
+        // the wordmark's sunlight follows the sun on screen
+        if (s.fv > 0.01) {
+          const sun = world.sunScreen;
+          const sxp = Math.round(sun.x * W);
+          const syp = Math.round((1 - sun.y) * H);
+          if (sun.vis > 0.2 && (sxp !== sunX || syp !== sunY)) {
+            sunX = sxp;
+            sunY = syp;
+            stage.style.setProperty("--sun-x", `${sxp}px`);
+            stage.style.setProperty("--sun-y", `${syp}px`);
+          }
+        }
       }
 
       // DOM writes only when the scroll position (or size) changed.
@@ -205,11 +314,13 @@ export function SunriseIntro({ lang }: { lang: Locale }) {
 
       /* first view */
       fvLayer.style.pointerEvents = s.fv > 0.6 ? "auto" : "none";
-      chars.forEach((c, j) => {
-        const a = smooth(0.88 + j * 0.0045, 0.935 + j * 0.0045, p);
-        c.style.opacity = String(a);
-        c.style.transform = `translate3d(0, ${(1 - a) * 0.55}em, 0) rotate(${(1 - a) * 8}deg)`;
-      });
+      if (!markOn && p >= WORDMARK_P) {
+        markOn = true;
+        playMark();
+      } else if (markOn && p < WORDMARK_P - 0.04) {
+        markOn = false;
+        resetMark();
+      }
       fvParts.forEach((el) => {
         const d = Number(el.dataset.fv) * 0.011;
         const a = smooth(0.915 + d, 0.955 + d, p);
@@ -252,6 +363,7 @@ export function SunriseIntro({ lang }: { lang: Locale }) {
     return () => {
       disposed = true;
       cancelAnimationFrame(raf);
+      resetMark();
       canvas.removeEventListener("webglcontextlost", onContextLost);
       world?.dispose();
       world = null;
@@ -373,55 +485,72 @@ export function SunriseIntro({ lang }: { lang: Locale }) {
         </p>
 
         {/* ── first view ── */}
-        <div
-          data-fv-layer
-          onFocusCapture={onFvFocus}
-          className="pointer-events-none absolute inset-0 flex flex-col justify-end px-5 pb-[84px] lg:justify-center lg:px-[6vw] lg:pb-0"
-        >
+        <div data-fv-layer onFocusCapture={onFvFocus} className="pointer-events-none absolute inset-0">
+          {/* shade under the text, kept off the flower in the middle */}
           <div
             data-fv="0"
             aria-hidden
-            className="js-anim pointer-events-none absolute inset-x-0 bottom-0 h-[66svh] bg-[linear-gradient(to_bottom,rgb(9_4_22/0)_0%,rgb(9_4_22/0.62)_38%,rgb(9_4_22/0.84)_100%)] lg:inset-y-0 lg:left-0 lg:right-auto lg:h-auto lg:w-[62vw] lg:bg-[linear-gradient(to_right,rgb(9_4_22/0.66)_0%,rgb(9_4_22/0.4)_55%,rgb(9_4_22/0)_100%)]"
+            className="js-anim pointer-events-none absolute inset-x-0 bottom-0 h-[58svh] bg-[linear-gradient(to_bottom,rgb(9_4_22/0)_0%,rgb(9_4_22/0.6)_40%,rgb(9_4_22/0.86)_100%)] lg:h-[46vh] lg:bg-[linear-gradient(to_bottom,rgb(9_4_22/0)_0%,rgb(9_4_22/0.5)_45%,rgb(9_4_22/0.78)_100%)]"
           />
-          <div className="relative lg:max-w-[56vw]">
-            <p data-fv="0" className="js-anim flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[10.5px] uppercase tracking-[0.22em] text-cream/65">
+          <div
+            data-fv="0"
+            aria-hidden
+            className="js-anim pointer-events-none absolute inset-0 hidden lg:block lg:bg-[radial-gradient(ellipse_32vw_22vh_at_20%_44%,rgb(9_4_22/0.55),transparent),radial-gradient(ellipse_20vw_22vh_at_80%_44%,rgb(9_4_22/0.55),transparent)]"
+          />
+
+          {/* the wordmark: "Sunflower" to the left of the flower, "Tech" to the right */}
+          <div className="absolute inset-x-5 top-[11svh] lg:inset-x-0 lg:top-[44vh] lg:-translate-y-1/2">
+            <p
+              data-fv="0"
+              className="js-anim flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[10.5px] uppercase tracking-[0.22em] text-cream/70 lg:absolute lg:bottom-full lg:right-[calc(50%+12vw)] lg:mb-5 lg:justify-end"
+            >
               <span className="text-cream">{hero.kicker[lang]}</span>
               <span aria-hidden className="hidden h-px w-10 bg-[linear-gradient(90deg,#ffd27a,transparent)] sm:block" />
               <span>{brand.disciplines[lang]}</span>
             </p>
-            <h1 className="font-display-en mt-3 text-[13.2vw] font-semibold leading-[0.98] tracking-[-0.045em] text-cream [filter:drop-shadow(0_0_26px_rgb(255_160_70/0.32))_drop-shadow(0_2px_2px_rgb(20_6_30/0.5))] lg:mt-5 lg:text-[min(8.4vw,15.5vh)]">
+            <h1 data-mark className="fv-mark font-display-en mt-3 text-[17.5vw] leading-[0.92] text-cream lg:mt-0 lg:grid lg:grid-cols-[1fr_24vw_1fr] lg:items-baseline lg:text-[min(6.3vw,12vh)]">
               <span className="sr-only">{brand.name}</span>
-              <span aria-hidden>
-                {WORDMARK.map((c, i) => (
-                  <span
-                    key={i}
-                    data-char
-                    className={`fv-char js-anim ${c === "_" ? "fv-rose" : "fv-gold"}`}
-                    style={{ opacity: 0 }}
-                  >
-                    {c}
-                  </span>
-                ))}
-              </span>
+              {WORDS.map((word, w) => (
+                <span
+                  key={word}
+                  aria-hidden
+                  data-word={w}
+                  className={`fv-word block whitespace-nowrap ${w === 0 ? "text-left lg:col-start-1 lg:text-right" : "text-right lg:col-start-3 lg:text-left"}`}
+                >
+                  {word.split("").map((c, i) => (
+                    <span key={i} data-char data-w={w} className="fv-char js-anim" style={{ opacity: 0 }}>
+                      <span data-glyph className="fv-glyph">
+                        {c}
+                      </span>
+                      <span aria-hidden className="fv-flare" />
+                    </span>
+                  ))}
+                </span>
+              ))}
             </h1>
-            <p data-fv="1" className="js-anim mt-5 lg:mt-8">
-              <span className="font-display block text-[25px] font-bold leading-[1.3] text-cream [text-shadow:0_1px_18px_rgb(0_0_0/0.4)] lg:text-[clamp(28px,2.9vw,46px)]">
-                {hero.tagline[lang]}
-              </span>
-              <span
-                lang={other}
-                className={`mt-1 block text-[14px] text-cream/75 lg:text-[17px] ${other === "en" ? "font-display-en italic" : "font-display-ja"}`}
-              >
-                {hero.tagline[other]}
-              </span>
-            </p>
-            <p data-fv="2" className="js-anim mt-4 max-w-[34em] text-[13.5px] leading-[1.85] text-cream/85 lg:mt-6 lg:text-[15px]">
-              {hero.lead[lang]}
-            </p>
-            <div data-fv="3" className="js-anim mt-6 flex flex-wrap items-center gap-3 lg:mt-9">
+          </div>
+
+          <div className="absolute inset-x-0 bottom-0 px-5 pb-[84px] lg:flex lg:items-end lg:justify-between lg:gap-[26vw] lg:px-[6vw] lg:pb-[13vh]">
+            <div className="lg:max-w-[33vw]">
+              <p data-fv="1" className="js-anim">
+                <span className="font-display block text-[24px] font-bold leading-[1.3] text-cream [text-shadow:0_1px_18px_rgb(0_0_0/0.45)] lg:text-[clamp(26px,2.4vw,40px)]">
+                  {hero.tagline[lang]}
+                </span>
+                <span
+                  lang={other}
+                  className={`mt-1 block text-[14px] text-cream/75 lg:text-[16px] ${other === "en" ? "font-display-en italic" : "font-display-ja"}`}
+                >
+                  {hero.tagline[other]}
+                </span>
+              </p>
+              <p data-fv="2" className="js-anim mt-3 max-w-[34em] text-[13.5px] leading-[1.8] text-cream/85 lg:mt-5 lg:text-[14.5px]">
+                {hero.lead[lang]}
+              </p>
+            </div>
+            <div data-fv="3" className="js-anim mt-5 flex flex-wrap items-center gap-3 lg:mt-0 lg:max-w-[30vw] lg:justify-end">
               <a
                 href="#works"
-                className="group inline-flex items-center gap-3 rounded-full bg-[linear-gradient(135deg,#fff0c4_0%,#ffbf5a_50%,#ff7f5c_100%)] px-6 py-3.5 text-[14px] font-semibold text-ink shadow-[0_10px_34px_-10px_rgb(255_140_60/0.75),inset_0_1px_0_rgb(255_255_255/0.6)] transition-[filter,box-shadow] hover:brightness-110 hover:shadow-[0_12px_40px_-8px_rgb(255_150_70/0.9),inset_0_1px_0_rgb(255_255_255/0.6)]"
+                className="group inline-flex items-center gap-3 rounded-full bg-[linear-gradient(135deg,#fff6d8_0%,#ffc95a_45%,#ff8a3c_100%)] px-6 py-3.5 text-[14px] font-semibold text-ink shadow-[0_10px_40px_-8px_rgb(255_150_50/0.85),inset_0_1px_0_rgb(255_255_255/0.7)] transition-[filter,box-shadow] hover:brightness-110 hover:shadow-[0_12px_48px_-6px_rgb(255_170_70/1),inset_0_1px_0_rgb(255_255_255/0.7)]"
               >
                 {hero.ctaWorks[lang]}
                 <span aria-hidden className="transition-transform group-hover:translate-y-0.5">↓</span>
@@ -443,7 +572,6 @@ export function SunriseIntro({ lang }: { lang: Locale }) {
             </div>
           </div>
         </div>
-
 
         <div
           aria-hidden
@@ -497,7 +625,7 @@ export function SunriseIntro({ lang }: { lang: Locale }) {
         <p
           data-hint
           aria-hidden
-          className="pointer-events-none absolute bottom-[54px] right-5 hidden max-w-[20em] text-right font-mono text-[10.5px] leading-relaxed tracking-[0.08em] text-cream/70 lg:bottom-[72px] lg:right-[2.6vw] lg:block"
+          className="pointer-events-none absolute right-5 top-[76px] hidden max-w-[20em] text-right font-mono text-[10.5px] leading-relaxed tracking-[0.08em] text-cream/70 lg:right-[2.6vw] lg:top-[88px] lg:block"
           style={{ opacity: 0 }}
         >
           <span className="pointer-coarse:hidden">{hero.hint[lang]}</span>

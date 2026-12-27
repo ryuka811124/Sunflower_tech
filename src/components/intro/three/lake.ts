@@ -1,4 +1,4 @@
-import { DataTexture, Matrix4, Mesh, PlaneGeometry, ShaderMaterial, type IUniform } from "three";
+import { DataTexture, Matrix4, Mesh, PlaneGeometry, ShaderMaterial, Vector2, type IUniform } from "three";
 import { Reflector } from "three/addons/objects/Reflector.js";
 import { SKY_GLSL, atmosphere } from "./atmosphere";
 
@@ -17,6 +17,8 @@ const LakeShader = {
     uMirror: { value: 1 },
     uRings: { value: 0 },
     uPool: { value: 0 },
+    uUplight: { value: 0 },
+    uShock: { value: new Vector2() }, // radius (m), strength
   } as Record<string, IUniform>,
   vertexShader: /* glsl */ `
     uniform mat4 textureMatrix;
@@ -34,6 +36,8 @@ const LakeShader = {
     uniform float uMirror;
     uniform float uRings;
     uniform float uPool;
+    uniform float uUplight;
+    uniform vec2 uShock;
     varying vec4 vUv;
     varying vec3 vWorld;
 
@@ -51,6 +55,9 @@ const LakeShader = {
       g += (p / (r + 1e-3)) * sin(r * 8.0 - t * 2.0) * exp(-r * 0.28) * 0.07 * uRings;
       // fine rings round the seed, seen in the close-up of the opening
       g += (p / (r + 1e-3)) * sin(r * 60.0 - t * 3.0) * exp(-r * 6.0) * smoothstep(0.012, 0.03, r) * 0.06 * uRings;
+      // the shockwave of the burst, racing out across the water
+      float sd = r - uShock.x;
+      g += (p / (r + 1e-3)) * sin(sd * 5.0) * exp(-sd * sd * 0.5) * 0.3 * uShock.y;
       g *= smoothstep(140.0, 4.0, dist);
       vec3 N = normalize(vec3(-g.x, 1.0, -g.y));
 
@@ -69,8 +76,16 @@ const LakeShader = {
       // glitter where the sun's reflection lands on a ripple
       float sp = pow(max(dot(R, uSunDir), 0.0), 900.0);
       float twinkle = step(0.55, vnoise(p * 22.0 + t * 1.7));
-      col += vec3(9.0, 5.0, 1.8) * sp * twinkle * uSunUp;
-      col += vec3(1.2, 0.5, 0.12) * pow(max(dot(R, uSunDir), 0.0), 40.0) * 0.25 * uSunUp;
+      col += vec3(9.0, 5.0, 1.8) * sp * twinkle * uSunUp * (1.0 + 1.5 * uBlaze);
+      col += vec3(1.2, 0.5, 0.12) * pow(max(dot(R, uSunDir), 0.0), 40.0) * (0.25 + 0.5 * uBlaze) * uSunUp;
+      col += vec3(1.0, 0.42, 0.08) * pow(max(dot(R, uSunDir), 0.0), 7.0) * 0.12 * uBlaze * uSunUp;
+
+      // light rising from under the water: a cool pool and shifting caustics round the seed
+      float cau = vnoise(p * 70.0 + vec2(t * 0.9, -t * 0.6)) * vnoise(p * 48.0 - vec2(t * 0.5, t * 0.8));
+      col += vec3(0.5, 1.1, 2.0) * (exp(-r * r / 0.0006) * 1.1 + pow(cau, 1.8) * 1.1 * exp(-r * r / 0.005) + exp(-r * r / 0.03) * 0.05) * uUplight;
+
+      // the ring of light of the shockwave
+      col += vec3(2.6, 1.3, 0.4) * exp(-sd * sd / (0.25 + uShock.x * 0.02)) * uShock.y * smoothstep(0.0, 0.6, uShock.x);
 
       // a pool of warm light under the flower
       col += vec3(1.0, 0.45, 0.1) * exp(-r * 1.3) * 0.22 * uPool;

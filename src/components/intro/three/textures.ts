@@ -20,35 +20,51 @@ function tex(c: HTMLCanvasElement, srgb = true): Texture {
   return t;
 }
 
-/** Petal: molten orange base, saturated gold body, a luminous pale tip and fine bright veins. */
+/**
+ * Petal: a deep ember base, a molten-orange body turning saturated gold, a
+ * pale, bright tip, a sharp gold midrib and fine parallel veins.
+ */
 export function petalTexture() {
   const [c, g] = canvas(128, 512);
   const grad = g.createLinearGradient(0, 512, 0, 0); // v=0 (base) at the bottom of the canvas
-  grad.addColorStop(0, "#c2240a");
-  grad.addColorStop(0.12, "#ff5a0a");
-  grad.addColorStop(0.36, "#ff9d0d");
-  grad.addColorStop(0.72, "#ffc83a");
-  grad.addColorStop(1, "#fff0b8");
+  grad.addColorStop(0, "#5c0702");
+  grad.addColorStop(0.1, "#b3200a");
+  grad.addColorStop(0.28, "#f2540a");
+  grad.addColorStop(0.55, "#ff9a0a");
+  grad.addColorStop(0.82, "#ffc93a");
+  grad.addColorStop(1, "#fff1bd");
   g.fillStyle = grad;
   g.fillRect(0, 0, 128, 512);
+  // darker flanks, so the midrib reads as a ridge
+  const side = g.createLinearGradient(0, 0, 128, 0);
+  side.addColorStop(0, "rgba(120,10,0,0.35)");
+  side.addColorStop(0.3, "rgba(120,10,0,0)");
+  side.addColorStop(0.7, "rgba(120,10,0,0)");
+  side.addColorStop(1, "rgba(120,10,0,0.35)");
+  g.fillStyle = side;
+  g.fillRect(0, 0, 128, 512);
   const r = rng(3);
-  // longitudinal veins
-  for (let i = 0; i < 15; i++) {
-    const x = 8 + (i / 14) * 112 + (r() - 0.5) * 4;
-    g.strokeStyle = `rgba(255,236,170,${0.12 + r() * 0.16})`;
-    g.lineWidth = 0.8 + r() * 1.2;
+  // fine parallel veins converging on the tip
+  for (let i = 0; i < 19; i++) {
+    const x = 6 + (i / 18) * 116 + (r() - 0.5) * 3;
+    g.strokeStyle = `rgba(255,226,150,${0.1 + r() * 0.14})`;
+    g.lineWidth = 0.6 + r() * 0.9;
     g.beginPath();
-    g.moveTo(64 + (x - 64) * 0.25, 512);
-    g.quadraticCurveTo(x, 300, 64 + (x - 64) * 0.7, 10);
+    g.moveTo(64 + (x - 64) * 0.3, 512);
+    g.quadraticCurveTo(x, 280, 64 + (x - 64) * 0.15, 0);
     g.stroke();
   }
-  // soft mottling
-  for (let i = 0; i < 400; i++) {
-    g.fillStyle = `rgba(255,${200 + r() * 55},${60 + r() * 80},${r() * 0.07})`;
-    g.beginPath();
-    g.arc(r() * 128, r() * 512, 2 + r() * 8, 0, Math.PI * 2);
-    g.fill();
-  }
+  // the midrib
+  const rib = g.createLinearGradient(0, 512, 0, 0);
+  rib.addColorStop(0, "rgba(255,200,90,0.2)");
+  rib.addColorStop(0.5, "rgba(255,236,170,0.85)");
+  rib.addColorStop(1, "rgba(255,250,225,0.6)");
+  g.strokeStyle = rib;
+  g.lineWidth = 3;
+  g.beginPath();
+  g.moveTo(64, 512);
+  g.lineTo(64, 6);
+  g.stroke();
   return tex(c);
 }
 
@@ -180,19 +196,7 @@ export function seedHuskTexture() {
   return tex(c);
 }
 
-/** Soft round sprite for glows, fireflies and pollen. */
-export function glowTexture() {
-  const [c, g] = canvas(64, 64);
-  const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-  gr.addColorStop(0, "rgba(255,255,255,1)");
-  gr.addColorStop(0.25, "rgba(255,255,255,0.55)");
-  gr.addColorStop(1, "rgba(255,255,255,0)");
-  g.fillStyle = gr;
-  g.fillRect(0, 0, 64, 64);
-  return tex(c, false);
-}
-
-/** Text label used for the 137.508° annotation in the macro shot. */
+/** Text label used for the 137.508° annotation on the blueprint. */
 export function labelTexture(text: string, font: string) {
   const [c, g] = canvas(512, 128);
   g.font = `500 64px ${font}`;

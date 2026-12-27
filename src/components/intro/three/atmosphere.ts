@@ -14,6 +14,7 @@ export const atmosphere = {
   uSunUp: { value: 0 }, // sun disc, rays and halo
   uAurora: { value: 1 },
   uTime: { value: 0 },
+  uBlaze: { value: 0 }, // 0..1 the sun at full strength, after the flower bursts open
 };
 
 export const NOISE_GLSL = /* glsl */ `
@@ -48,6 +49,7 @@ export const SKY_GLSL = /* glsl */ `
   uniform float uSunUp;
   uniform float uAurora;
   uniform float uTime;
+  uniform float uBlaze;
   ${NOISE_GLSL}
 
   float towardSun(vec3 d) {
@@ -65,18 +67,22 @@ export const SKY_GLSL = /* glsl */ `
     float t = towardSun(d);
     float band = exp(-h * 9.0);
     c += vec3(1.2, 0.42, 0.06) * pow(max(t, 0.0), 6.0) * band * uDawn;
+    c += vec3(0.7, 0.28, 0.05) * pow(max(t, 0.0), 14.0) * exp(-h * 7.0) * uBlaze;
     c += vec3(0.16, 0.02, 0.3) * pow(max(-t, 0.0), 2.0) * band * uDawn;
     c += vec3(0.12, 0.03, 0.16) * pow(max(t, 0.0), 3.0) * band * (1.0 - uDawn) * (1.0 - 0.6 * uNight);
     return c;
   }
 
-  /* the sun: disc, glow, three thin halo rings and slowly turning rays */
+  /* the sun: disc, glow, three thin halo rings and slowly turning rays; it blazes once the flower has burst */
   vec3 sunTerm(vec3 d) {
     float cs = dot(d, uSunDir);
     float ang = acos(clamp(cs, -1.0, 1.0));
+    float bl = uBlaze * uSunUp;
     vec3 col = vec3(1.0, 0.36, 0.08) * exp(-ang * 4.5) * 0.55 * uDawn;
-    col += vec3(1.7, 0.8, 0.28) * exp(-ang * 16.0) * 0.62 * uSunUp;
-    col += vec3(6.0, 3.9, 1.8) * smoothstep(0.024, 0.0205, ang) * uSunUp;
+    col += vec3(1.0, 0.46, 0.1) * exp(-ang * 3.5) * 0.1 * bl;
+    col += vec3(1.7, 0.8, 0.28) * exp(-ang * 16.0) * (0.62 + 0.3 * bl) * uSunUp;
+    col += vec3(2.6, 1.7, 0.75) * exp(-ang * 70.0) * 0.8 * bl;
+    col += vec3(6.0, 3.9, 1.8) * (1.0 + 0.4 * bl) * smoothstep(0.024 + 0.004 * bl, 0.0205 + 0.003 * bl, ang) * uSunUp;
     float rings = exp(-pow((ang - 0.108) / 0.0032, 2.0)) * 0.5
                 + exp(-pow((ang - 0.168) / 0.0019, 2.0)) * 0.32
                 + exp(-pow((ang - 0.384) / 0.0055, 2.0)) * 0.22;
@@ -86,7 +92,7 @@ export const SKY_GLSL = /* glsl */ `
     float a = atan(dot(d, t2), dot(d, t1));
     vec2 cs2 = vec2(cos(a), sin(a));
     float r = vnoise(cs2 * 7.0 + uTime * 0.06) * vnoise(cs2 * 19.0 - uTime * 0.09 + 4.0);
-    col += vec3(1.4, 0.6, 0.2) * pow(r, 2.2) * exp(-ang * 5.0) * 1.0 * uSunUp * step(0.0, cs);
+    col += vec3(1.4, 0.6, 0.2) * pow(r, 2.2) * exp(-ang * 5.0) * (1.0 + 0.8 * bl) * uSunUp * step(0.0, cs);
     return col;
   }
 
@@ -150,6 +156,7 @@ export const SKY_GLSL = /* glsl */ `
 
   /* cheaper version for reflections without a mirror camera, and for haze */
   vec3 skyHaze(vec3 d) {
-    return skyBase(d) + vec3(1.0, 0.36, 0.08) * exp(-acos(clamp(dot(d, uSunDir), -1.0, 1.0)) * 4.5) * 0.55 * uDawn;
+    float ang = acos(clamp(dot(d, uSunDir), -1.0, 1.0));
+    return skyBase(d) + vec3(1.0, 0.36, 0.08) * exp(-ang * 4.5) * 0.55 * uDawn + vec3(1.0, 0.46, 0.1) * exp(-ang * 3.5) * 0.1 * uBlaze * uSunUp;
   }
 `;

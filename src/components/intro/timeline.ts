@@ -33,6 +33,12 @@ export function track(p: number, frames: [number, number][]) {
 export const OPENING_END = 0.08;
 export const BLOOM_START = 0.76;
 export const FV_START = 0.88;
+/** The seed erupts into light here (scrolling forward), on its own clock. */
+export const IGNITE_P = 0.05;
+/** The bud bursts open here, on its own clock, so the moment always plays at full speed. */
+export const BURST_P = 0.765;
+/** The wordmark strikes in, letter by letter, once the first view has arrived. */
+export const WORDMARK_P = 0.95;
 
 export function chapterWindow(k: number): [number, number] {
   const s = OPENING_END + 0.17 * k;
@@ -73,11 +79,11 @@ export interface SceneState {
   seeds: number; // fractional visible seeds
   stem: number; // 0..1 stem growth
   head: number; // 0..1 head growth
-  bracts: number; // 0 = closed bud, 1 = open
   leaves: number;
-  lattice: number;
+  uplight: number; // the light rising from under the water to the seed
+  lattice: number; // the golden-angle blueprint round the bud
   angleGuide: number;
-  bloom: number;
+  charge: number; // 0..1 the bud gathering light before it bursts
   faceViewer: number; // 0 = the head follows the sun, 1 = it turns to the visitor
   openingAlpha: number;
   bloomCaption: number;
@@ -119,11 +125,11 @@ export function scene(p: number): SceneState {
     seeds: SEED_COUNT * Math.pow(clamp((p - OPENING_END) / (BLOOM_START - OPENING_END)), 2.1),
     stem: smooth(OPENING_END, 0.34, p),
     head: smooth(0.12, 0.46, p),
-    bracts: smooth(0.36, 0.45, p),
     leaves: smooth(0.2, 0.4, p),
-    lattice: smooth(0.45, 0.49, p) * (1 - smooth(0.56, 0.6, p)),
+    uplight: 1 - smooth(0.03, 0.062, p),
+    lattice: smooth(0.43, 0.47, p) * (1 - smooth(0.57, 0.61, p)),
     angleGuide: smooth(0.46, 0.5, p) * (1 - smooth(0.55, 0.59, p)),
-    bloom: smooth(BLOOM_START, FV_START, p),
+    charge: smooth(0.62, 0.76, p),
     faceViewer: smooth(0.75, 0.86, p),
     openingAlpha: 1 - smooth(0.025, 0.065, p),
     bloomCaption: smooth(0.765, 0.79, p) * (1 - smooth(0.85, 0.875, p)),
