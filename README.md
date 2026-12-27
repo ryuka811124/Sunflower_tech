@@ -15,6 +15,17 @@ npm run build && npm start
 The intro is one tall section (`#top`) with a sticky full-screen stage. Scroll progress (0 → 1)
 drives everything; there is no autoplay.
 
+Before it starts, a loading screen covers the page: a sunflower at the centre fills as the page
+really loads (its petals light up one by one round the disc, seeds fill the disc at the golden angle,
+a gold ring closes round it) while the figure climbs from 0 to 100 %. The figure follows real work,
+weighted: the page itself, the fonts, the 3D code, building the 3D world and its first rendered frame.
+While a piece is still loading, the figure creeps a little toward it so it never stalls dead, but it
+only reaches 100 % when everything is in (or after 14 s at most; the scene then keeps loading behind
+the 2D sky). It takes at least 2.4 s (1.2 s on later visits in the same browser session). At 100 % the
+flower flares and lifts away, delicate petals cascade from the top of the screen, and the screen fades
+into the first scene as they fall. Scrolling is held until then. A link straight to a later section
+(e.g. `/ja#works`) skips the loading screen.
+
 | Progress | What happens |
 |---|---|
 | 0 – 0.05 | 04:30, night. One seed on a black mirror lake, lit from beneath by a cool column of light rising out of the water. |
@@ -45,6 +56,7 @@ The scene is a real-time 3D world made with [three.js](https://threejs.org/) (`t
   - `fx.ts`: floating light: drifting sparks and bokeh that part around the cursor, and a golden vortex round the flower.
   - `post.ts`: light shafts (from the seed, the bud or the sun), anamorphic streaks, bloom, and the final grade with the flash and the shockwave distortion.
   - `textures.ts`: petal, leaf and seed textures, drawn in code (no image files).
+- `src/components/intro/Loader.tsx` + `loader.ts`: the loading screen (markup in the server HTML, so it shows from the first paint; the progress, the flower and the petal cascade).
 - `src/components/intro/petalWriter.ts`: the wordmark written in petals (a 2D canvas over the first view): it samples each letter's shape from the real font at its place on screen, flies petals from the flower into it, and draws the scent (glow, wisps, pollen).
 - `src/components/intro/SunriseIntro.tsx`: the stage, HUD and first view, plus the animation loop. It writes styles straight to the DOM; React does not re-render while scrolling.
 - `src/components/intro/PetalNote.tsx`: the chapter note (glass card, corner flower, sweeping petals); SunriseIntro's `drawNote` lays it out for each scroll position.
@@ -62,7 +74,8 @@ URL options for testing:
 |---|---|
 | `?quality=low` / `?quality=high` | Force the light or the full scene. |
 | `?snap` | The camera and the flower follow instantly, with no easing (for screenshots). |
-| `?debug` | Exposes `window.__sfWorld.debugState()` (the flower's facing direction, the moments' clocks) and `window.__sfPetals` (the petal writer: set `paused = true`, then `step(seconds)`) for automated checks and stills. |
+| `?debug` | Exposes `window.__sfWorld.debugState()` (the flower's facing direction, the moments' clocks), `window.__sfPetals` (the petal writer) and `window.__sfLoader` (the loading screen); for both, set `paused = true`, then `step(seconds)`. For automated checks and stills. |
+| `?noloader` | Skip the loading screen. |
 | `?fx=0.4` | Freeze the seed's eruption and the burst at that many seconds (for screenshots of a single moment). |
 
 ## Languages
@@ -74,7 +87,7 @@ URL options for testing:
 ## Accessibility
 
 - "Skip intro" (top right) jumps to the first view. "Replay intro" goes back.
-- `prefers-reduced-motion`: no smooth-scroll, the notes simply fade in, already open, without petals, the ambient motion (aurora, water, particles) slows right down, there are no flashes or shakes (the bud is simply open), and the wordmark appears at once, without petals or scent (the 3-second hold still applies).
+- `prefers-reduced-motion`: the loading screen has no turning light or rising motes and simply fades at 100 % (no cascade); no smooth-scroll, the notes simply fade in, already open, without petals, the ambient motion (aurora, water, particles) slows right down, there are no flashes or shakes (the bud is simply open), and the wordmark appears at once, without petals or scent (the 3-second hold still applies).
 - Without JavaScript, only the first view is shown.
 - Panel text is real HTML. The 3D canvas is decorative (`aria-hidden`).
 

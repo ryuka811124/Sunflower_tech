@@ -110,6 +110,8 @@ export const ui = {
   sunrise: { ja: "日の出", en: "Sunrise" } as T,
   seeds: { ja: "種", en: "Seeds" } as T,
   scroll: { ja: "スクロール", en: "Scroll" } as T,
+  loading: { ja: "読み込み中", en: "Loading" } as T,
+  loadingNote: { ja: "夜明けの支度をしています", en: "Preparing the dawn" } as T,
   nav: {
     works: { ja: "作品", en: "Works" } as T,
     about: { ja: "私について", en: "About" } as T,

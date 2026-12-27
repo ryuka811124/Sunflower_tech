@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { brand, chapters, hero, intro, ui, type Locale } from "@/content/dictionary";
 import { Mark } from "@/components/Mark";
+import { Loader } from "./Loader";
+import { LoadingScreen } from "./loader";
 import { CROWN_PETALS, PetalNote, RING_PETALS } from "./PetalNote";
 import { PetalWriter } from "./petalWriter";
 import { CHAPTERS, SEED_COUNT, SUNRISE_MIN, WORDMARK_P, clamp, fmtClock, panelState, scene, smooth } from "./timeline";
@@ -158,24 +160,80 @@ export function SunriseIntro({ lang }: { lang: Locale }) {
       (params.get("quality") !== "high" &&
         ((matchMedia("(pointer: coarse)").matches && Math.min(screen.width, screen.height) < 900) ||
           (navigator.hardwareConcurrency || 8) <= 4));
+
+    /* The loading screen counts the real work the first scene needs. Until it
+       has faded, the page does not scroll (wheel, touch and keys are held back). */
+    let seen = false;
+    try {
+      seen = sessionStorage.getItem("sf-loaded") === "1";
+    } catch {}
+    let scrollLocked = true;
+    const stopScroll = (e: Event) => {
+      if (!scrollLocked) return;
+      e.preventDefault();
+      e.stopPropagation(); // keeps Lenis from seeing it too
+    };
+    const SCROLL_KEYS = new Set([" ", "PageDown", "PageUp", "ArrowDown", "ArrowUp", "Home", "End"]);
+    const stopKeys = (e: KeyboardEvent) => {
+      if (scrollLocked && SCROLL_KEYS.has(e.key)) stopScroll(e);
+    };
+    window.addEventListener("wheel", stopScroll, { capture: true, passive: false });
+    window.addEventListener("touchmove", stopScroll, { capture: true, passive: false });
+    window.addEventListener("keydown", stopKeys, { capture: true });
+    const loading = new LoadingScreen(document.querySelector<HTMLElement>("[data-loader]")!, {
+      reduced,
+      low,
+      minDuration: seen ? 1.2 : 2.4,
+      maxDuration: 14,
+      onUnlock: () => {
+        scrollLocked = false;
+      },
+      onDone: () => {
+        try {
+          sessionStorage.setItem("sf-loaded", "1");
+        } catch {}
+      },
+    });
+    if (params.has("debug")) (window as unknown as { __sfLoader?: LoadingScreen }).__sfLoader = loading;
+    // a visitor arriving by a link to a later section goes straight there
+    if ((location.hash && location.hash !== "#top") || params.has("noloader")) loading.dismiss();
+    loading.task(0.1)(); // the page itself is here
+    const fontsIn = loading.task(0.15);
+    (document.fonts?.ready ?? Promise.resolve()).then(fontsIn, fontsIn);
+    const codeIn = loading.task(0.35);
+    const worldIn = loading.task(0.15);
+    const firstFrame = loading.task(0.25);
+    const no3D = () => {
+      codeIn();
+      worldIn();
+      firstFrame();
+    };
+
     import("./three/World")
       .then(({ World }) => {
         if (disposed) return;
+        codeIn();
         try {
           const fx = params.get("fx");
           world = new World(canvas, { low, mono, reduced, snap: params.has("snap"), fxTime: fx === null ? undefined : Number(fx) });
           world.resize(W, H);
           if (params.has("debug")) (window as unknown as { __sfWorld?: World }).__sfWorld = world;
+          worldIn();
         } catch (err) {
           console.warn("3D view unavailable, showing the 2D sky instead.", err);
           world = null;
+          no3D();
         }
       })
-      .catch((err) => console.warn("3D view failed to load.", err));
+      .catch((err) => {
+        console.warn("3D view failed to load.", err);
+        no3D();
+      });
     const onContextLost = (e: Event) => {
       e.preventDefault();
       world = null;
       canvas.style.opacity = "0";
+      firstFrame();
     };
     canvas.addEventListener("webglcontextlost", onContextLost);
 
@@ -277,6 +335,7 @@ export function SunriseIntro({ lang }: { lang: Locale }) {
       H = stage.clientHeight;
       world?.resize(W, H);
       writer.resize(W, H);
+      loading.resize(W, H);
       stage.style.setProperty("--stage-w", `${W}px`);
       stage.style.setProperty("--stage-h", `${H}px`);
       stage.style.setProperty("--rays-on", "1");
@@ -357,7 +416,10 @@ export function SunriseIntro({ lang }: { lang: Locale }) {
           pointer: { x: reduced ? 0 : sx, y: reduced ? 0 : sy },
           cursor: idle || reduced ? null : { x: px, y: py },
         });
-        if (world.ready && canvas.style.opacity !== "1") canvas.style.opacity = "1";
+        if (world.ready && canvas.style.opacity !== "1") {
+          canvas.style.opacity = "1";
+          firstFrame();
+        }
         // the wordmark's sunlight follows the sun on screen
         if (s.fv > 0.01) {
           const sun = world.sunScreen;
@@ -373,6 +435,7 @@ export function SunriseIntro({ lang }: { lang: Locale }) {
       }
 
       writer.frame(rdt);
+      loading.frame(rdt);
 
       // DOM writes only when the scroll position (or size) changed.
       if (p === lastP && !dirty) return;
@@ -459,6 +522,9 @@ export function SunriseIntro({ lang }: { lang: Locale }) {
       resetMark();
       hold(false);
       canvas.removeEventListener("webglcontextlost", onContextLost);
+      window.removeEventListener("wheel", stopScroll, { capture: true });
+      window.removeEventListener("touchmove", stopScroll, { capture: true });
+      window.removeEventListener("keydown", stopKeys, { capture: true });
       world?.dispose();
       world = null;
       ro.disconnect();
@@ -496,6 +562,8 @@ export function SunriseIntro({ lang }: { lang: Locale }) {
   };
 
   return (
+    <>
+    <Loader lang={lang} />
     <section
       ref={rootRef}
       id="top"
@@ -752,5 +820,6 @@ export function SunriseIntro({ lang }: { lang: Locale }) {
         </p>
       </div>
     </section>
+    </>
   );
 }

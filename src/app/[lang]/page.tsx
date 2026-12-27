@@ -8,6 +8,7 @@ const NO_JS_CSS = `
 #top{height:auto!important}
 #top [data-stage]{position:relative!important;height:100svh!important;background:linear-gradient(180deg,#140838 0%,#5a1250 55%,#e2533a 100%)!important}
 #top [data-panel],#top [data-opening],#top [data-bloom],#top [data-skip],#top canvas{display:none!important}
+[data-loader]{display:none!important}
 #top [data-fv-layer]{pointer-events:auto!important}
 #top .js-anim{opacity:1!important;transform:none!important}
 `;
