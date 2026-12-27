@@ -19,7 +19,7 @@ drives everything; there is no autoplay.
 |---|---|
 | 0 – 0.05 | 04:30, night. One seed on a black mirror lake, lit from beneath by a cool column of light rising out of the water. |
 | 0.05 | As that light fades, the seed erupts into a sun-star (flash, spikes, light shafts). |
-| 0.08 – 0.62 | Four paper panels unfold and fold away (種 Seed, 観察 Observe, 設計 Design, 実装 Build). The light rides up the growing stem into a closed bud; 610 seeds form inside it and lights switch on across the lake in a golden-angle spiral. During "Design" a holographic blueprint of the golden angle (13/21 spirals, 137.508°) floats round the bud. |
+| 0.08 – 0.62 | Four chapter notes bloom open and close again (種 Seed, 観察 Observe, 設計 Design, 実装 Build): a small golden flower opens on the note's top corner, a ring of broad petals sweeps out from it across the card and uncovers a dark glass note behind a rim of light, then the bold gold title rises line by line and a glint crosses it. Scrolling on, the words sink and the petals fold back into the corner. The light rides up the growing stem into a closed bud; 610 seeds form inside it and lights switch on across the lake in a golden-angle spiral. During "Design" a holographic blueprint of the golden angle (13/21 spirals, 137.508°) floats round the bud. |
 | 0.62 – 0.765 | The bud gathers light: seams of light open between its furled petals, its heartbeat quickens, sparks spiral in and gold rings close round it. |
 | 0.765 | The burst: a breath in, a white flash, a shockwave across the screen and the lake, an explosion of sparks, and the petals spring open. The sun blazes; a meadow of glowing flowers grows out behind the shockwave (そして、咲く。). |
 | 0.88 – 1 | First view: the sun stands behind the flower, its light pouring between the petals. "Sunflower" (left) and "Tech" (right) are written one letter at a time in petals: petals leave the flower, gather into the shape of each letter, and the letter emerges as they melt into it, breathing out wisps of scent and pollen. When every letter is in, the page holds for about 3 seconds before the next section can be reached. The flower and the meadow turn toward the visitor, and the flower follows the cursor. |
@@ -47,7 +47,7 @@ The scene is a real-time 3D world made with [three.js](https://threejs.org/) (`t
   - `textures.ts`: petal, leaf and seed textures, drawn in code (no image files).
 - `src/components/intro/petalWriter.ts`: the wordmark written in petals (a 2D canvas over the first view): it samples each letter's shape from the real font at its place on screen, flies petals from the flower into it, and draws the scent (glow, wisps, pollen).
 - `src/components/intro/SunriseIntro.tsx`: the stage, HUD and first view, plus the animation loop. It writes styles straight to the DOM; React does not re-render while scrolling.
-- `src/components/intro/FoldPanel.tsx`: the paper panel, folded in three like a letter.
+- `src/components/intro/PetalNote.tsx`: the chapter note (glass card, corner flower, sweeping petals); SunriseIntro's `drawNote` lays it out for each scroll position.
 - `src/content/dictionary.ts`: **all copy, both languages**. Edit the text here.
 
 ## 3D quality
@@ -74,7 +74,7 @@ URL options for testing:
 ## Accessibility
 
 - "Skip intro" (top right) jumps to the first view. "Replay intro" goes back.
-- `prefers-reduced-motion`: no smooth-scroll, panels fade instead of folding, the ambient motion (aurora, water, particles) slows right down, there are no flashes or shakes (the bud is simply open), and the wordmark appears at once, without petals or scent (the 3-second hold still applies).
+- `prefers-reduced-motion`: no smooth-scroll, the notes simply fade in, already open, without petals, the ambient motion (aurora, water, particles) slows right down, there are no flashes or shakes (the bud is simply open), and the wordmark appears at once, without petals or scent (the 3-second hold still applies).
 - Without JavaScript, only the first view is shown.
 - Panel text is real HTML. The 3D canvas is decorative (`aria-hidden`).
 

@@ -49,25 +49,20 @@ export interface PanelState {
   visible: boolean;
   opacity: number;
   y: number; // px
-  rot: number; // deg, rotateZ
-  open0: number; // fold angle for the top band (deg, 0 = flat)
-  open2: number; // fold angle for the bottom band
+  open: number; // 0 = a closed bud on the corner, 1 = the note fully open
 }
 
 export function panelState(p: number, k: number): PanelState {
   const [s, e] = chapterWindow(k);
   const t = (p - s) / (e - s);
-  if (t <= 0 || t >= 1) return { visible: false, opacity: 0, y: 0, rot: 0, open0: -178, open2: 178 };
-  const appear = smooth(0, 0.1, t);
+  if (t <= 0 || t >= 1) return { visible: false, opacity: 0, y: 0, open: 0 };
+  const appear = smooth(0, 0.08, t);
   const leave = smooth(0.9, 1, t);
-  const openness = Math.min(smooth(0.08, 0.34, t), 1 - smooth(0.72, 0.9, t));
   return {
     visible: true,
     opacity: appear * (1 - leave),
-    y: (1 - appear) * 48 - leave * 64,
-    rot: (1 - appear) * -5 + leave * 4,
-    open0: -178 * (1 - smooth(0, 0.62, openness)),
-    open2: 178 * (1 - smooth(0.38, 1, openness)),
+    y: (1 - appear) * 28 - leave * 44,
+    open: clamp((t - 0.04) / 0.36) * (1 - clamp((t - 0.72) / 0.2)),
   };
 }
 

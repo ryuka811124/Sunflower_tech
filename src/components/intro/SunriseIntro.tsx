@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { brand, chapters, hero, intro, ui, type Locale } from "@/content/dictionary";
 import { Mark } from "@/components/Mark";
-import { FoldPanel } from "./FoldPanel";
+import { CROWN_PETALS, PetalNote, RING_PETALS } from "./PetalNote";
 import { PetalWriter } from "./petalWriter";
 import { CHAPTERS, SEED_COUNT, SUNRISE_MIN, WORDMARK_P, clamp, fmtClock, panelState, scene, smooth } from "./timeline";
 import type { World } from "./three/World";
@@ -63,15 +63,88 @@ export function SunriseIntro({ lang }: { lang: Locale }) {
     const hint = $("[data-hint]");
     const panels = $$("[data-panel]").map((el) => ({
       el,
-      inner: el.querySelector<HTMLElement>("[data-panel-inner]")!,
-      ghost: el.querySelector<HTMLElement>(".fold-ghost")!,
-      shadow: el.querySelector<HTMLElement>("[data-shadow]")!,
-      b0: el.querySelector<HTMLElement>('[data-band="0"]')!,
-      b2: el.querySelector<HTMLElement>('[data-band="2"]')!,
-      s0: el.querySelector<HTMLElement>('[data-shade="0"]')!,
-      s2: el.querySelector<HTMLElement>('[data-shade="2"]')!,
-      bh: 0,
+      left: el.dataset.side === "l",
+      card: el.querySelector<HTMLElement>("[data-note-card]")!,
+      halo: el.querySelector<HTMLElement>("[data-note-halo]")!,
+      rim: el.querySelector<HTMLElement>("[data-note-rim]")!,
+      crown: el.querySelector<SVGGElement>("[data-note-crown]")!,
+      rp: [...el.querySelectorAll<SVGGElement>("[data-note-rp]")],
+      cp: [...el.querySelectorAll<SVGGElement>("[data-note-cp]")],
+      lines: [...el.querySelectorAll<HTMLElement>("[data-note-line]")],
+      parts: [...el.querySelectorAll<HTMLElement>("[data-note-part]")],
+      reach: 0, // the card's diagonal: how far the ring of petals has to travel
     }));
+    type Note = (typeof panels)[number];
+    const hash = (n: number) => {
+      const x = Math.sin(n * 12.9898 + 78.233) * 43758.5453;
+      return x - Math.floor(x);
+    };
+    const ease = (x: number) => 1 - Math.pow(1 - x, 3);
+    /**
+     * Lay a note out for opening o (0..1): the corner flower unfurls, the ring
+     * of petals sweeps the card open behind a rim of light, then the words rise.
+     */
+    const drawNote = (P: Note, o: number, still: boolean) => {
+      const small = W < 768;
+      const crown = smooth(0, 0.3, o);
+      const reveal = still ? 1 : smooth(0.12, 0.68, o);
+      const r = P.reach * ease(reveal);
+      P.el.style.setProperty("--r", `${r.toFixed(1)}px`);
+      P.el.toggleAttribute("data-open", reveal >= 1);
+      P.rim.style.opacity = String(Math.pow(Math.sin(Math.PI * reveal), 0.6));
+      P.halo.style.opacity = String(crown * (0.95 - 0.4 * smooth(0.7, 1, o)));
+      P.halo.style.transform = `scale(${(0.35 + 0.65 * crown).toFixed(3)})`;
+
+      /* the corner flower: a bud pointing into the card opens into a full ring */
+      const inward = P.left ? 45 : 135;
+      const cs = (small ? 0.2 : 0.3) * (0.35 + 0.65 * crown);
+      const turn = o * 28;
+      P.crown.setAttribute("opacity", String(smooth(0, 0.06, o)));
+      P.cp.forEach((g, k) => {
+        const back = k < CROWN_PETALS; // the back row sits a half step round, a little longer
+        const kk = k % CROWN_PETALS;
+        const bud = inward + (kk / (CROWN_PETALS - 1) - 0.5) * (back ? 44 : 30);
+        let open = ((kk + (back ? 0.5 : 0)) * 360) / CROWN_PETALS + turn * (back ? 0.8 : 1);
+        open += Math.round((bud - open) / 360) * 360; // unfurl the short way round
+        const a = bud + (open - bud) * smooth(back ? 0 : 0.12, 1, crown);
+        const sc = cs * (back ? 1.12 : 1);
+        g.setAttribute(
+          "transform",
+          `rotate(${a.toFixed(2)}) translate(${(6 * crown).toFixed(2)} 0) scale(${sc.toFixed(3)} ${(sc * (0.55 + 0.45 * crown)).toFixed(3)})`,
+        );
+      });
+
+      /* the ring: broad petals riding the edge of the opening, out across the card */
+      const q0 = P.left ? 0 : 90;
+      const life = Math.sin(Math.PI * Math.min(1, reveal * 1.06));
+      const fade = smooth(0, 0.06, reveal) * (1 - smooth(0.72, 1, reveal));
+      P.rp.forEach((g, j) => {
+        const h = hash(j + 1);
+        const th = q0 + 7 + (j / (RING_PETALS - 1)) * 76 + (h - 0.5) * 8;
+        const rr = r * (0.9 + 0.1 * h);
+        const rad = (th * Math.PI) / 180;
+        const tilt = (h - 0.5) * 26 * (1 - reveal) + Math.sin(j * 1.7) * 8;
+        const len = (small ? 0.62 : 0.9) * (0.5 + 0.8 * life) * (0.85 + 0.3 * h);
+        g.setAttribute("opacity", (fade * (0.75 + 0.25 * h)).toFixed(3));
+        g.setAttribute(
+          "transform",
+          `translate(${(Math.cos(rad) * rr).toFixed(1)} ${(Math.sin(rad) * rr).toFixed(1)}) rotate(${(th + tilt).toFixed(2)}) scale(${len.toFixed(3)} ${(len * (0.7 + 0.3 * life)).toFixed(3)})`,
+        );
+      });
+
+      /* the words: each title line rises out of its mask, then a glint crosses it */
+      const show = (el: HTMLElement, a: number, dy: number) => {
+        el.style.opacity = String(a);
+        el.style.transform = a >= 1 ? "" : `translate3d(0, ${((1 - a) * dy).toFixed(1)}px, 0)`;
+      };
+      const parts = [smooth(0.36, 0.56, o), smooth(0.6, 0.8, o), smooth(0.66, 0.88, o), smooth(0.74, 0.94, o)];
+      P.parts.forEach((el, i) => show(el, parts[i], 14));
+      P.lines.forEach((el, i) => {
+        const a = smooth(0.4 + i * 0.08, 0.66 + i * 0.08, o);
+        el.style.transform = a >= 1 ? "" : `translate3d(0, ${((1 - ease(a)) * 112).toFixed(1)}%, 0)`;
+      });
+      P.el.style.setProperty("--sheen", smooth(0.66, 1, o).toFixed(3));
+    };
 
     const mono =
       getComputedStyle(document.documentElement).getPropertyValue("--font-geist-mono").trim() || "ui-monospace, monospace";
@@ -208,10 +281,7 @@ export function SunriseIntro({ lang }: { lang: Locale }) {
       stage.style.setProperty("--stage-h", `${H}px`);
       stage.style.setProperty("--rays-on", "1");
       layoutGlyphs();
-      for (const p of panels) {
-        p.bh = p.ghost.offsetHeight / 3;
-        p.inner.style.setProperty("--bh", `${p.bh}px`);
-      }
+      for (const P of panels) P.reach = Math.hypot(P.card.offsetWidth, P.card.offsetHeight) + 6;
       dirty = true;
     };
     let dirty = true;
@@ -220,7 +290,7 @@ export function SunriseIntro({ lang }: { lang: Locale }) {
 
     const ro = new ResizeObserver(resize);
     ro.observe(stage);
-    panels.forEach((p) => ro.observe(p.ghost));
+    panels.forEach((P) => ro.observe(P.card));
 
     /* pointer → heliotropism and parallax, normalised to −1..1 */
     let px = 0;
@@ -317,28 +387,20 @@ export function SunriseIntro({ lang }: { lang: Locale }) {
       bloomCap.style.opacity = String(s.bloomCaption);
       bloomCap.style.transform = `translate3d(0, ${(1 - smooth(0.765, 0.8, p)) * 26}px, 0)`;
 
-      /* folding panels */
+      /* chapter notes */
       for (let i = 0; i < panels.length; i++) {
         const P = panels[i];
         const st = panelState(p, i);
         P.el.style.opacity = String(st.opacity);
         if (!st.visible) continue;
         if (reduced) {
-          // No paper folding: the panel simply fades in and out.
-          P.el.style.opacity = String(st.opacity * (1 - Math.abs(st.open0) / 178));
+          // No petals or movement: the open note simply fades in and out.
+          P.el.style.opacity = String(st.opacity * Math.min(1, st.open * 3));
+          drawNote(P, 1, true);
           continue;
         }
-        P.el.style.transform = `translate3d(0, ${st.y}px, 0) rotate(${st.rot}deg)`;
-        P.b0.style.transform = `translateZ(0.6px) rotateX(${st.open0}deg)`;
-        P.b2.style.transform = `translateZ(0.3px) rotateX(${st.open2}deg)`;
-        const r0 = (st.open0 * Math.PI) / 180;
-        const r2 = (st.open2 * Math.PI) / 180;
-        P.s0.style.opacity = String(Math.abs(st.open0) < 90 ? Math.sin(Math.abs(r0)) * 0.9 : 0);
-        P.s2.style.opacity = String(Math.abs(st.open2) < 90 ? Math.sin(Math.abs(r2)) * 0.9 : 0);
-        const ext0 = Math.max(0, Math.cos(r0)) * P.bh;
-        const ext2 = Math.max(0, Math.cos(r2)) * P.bh;
-        P.shadow.style.transform = `translate3d(0, ${P.bh - ext0}px, -1px)`;
-        P.shadow.style.height = `${P.bh + ext0 + ext2}px`;
+        P.el.style.transform = `translate3d(0, ${st.y.toFixed(1)}px, 0)`;
+        drawNote(P, st.open, false);
       }
 
       /* first view */
@@ -507,7 +569,7 @@ export function SunriseIntro({ lang }: { lang: Locale }) {
 
         {/* chapters */}
         {chapters.map((ch, i) => (
-          <FoldPanel key={ch.id} ch={ch} lang={lang} index={i} />
+          <PetalNote key={ch.id} ch={ch} lang={lang} index={i} />
         ))}
 
         {/* bloom caption */}
