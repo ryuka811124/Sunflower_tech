@@ -24,7 +24,7 @@ const PETALS: [count: number, ring: number][] = [
   [21, 0],
   [13, 1],
 ];
-const PU = 4; // segments along a petal
+const PU = 6; // segments along a petal
 const PV = 2; // segments across
 
 function flowerGeometry() {
@@ -61,7 +61,7 @@ function flowerGeometry() {
     vert(Math.cos(a), Math.sin(a), 0.02, 1);
   }
   for (let j = 0; j < RS; j++) idx.push(c0, c0 + 1 + j, c0 + 1 + ((j + 1) % RS));
-  // petals: a grid each; the shader bends it into a pointed blade
+  // petals: a grid each; the shader shapes it into a broad, round-tipped petal
   const r = rng(5);
   for (const [count, ring] of PETALS) {
     for (let k = 0; k < count; k++) {
@@ -169,7 +169,8 @@ export function createMeadow(low: boolean, spiralN: number) {
           float L = ring < 0.5 ? 1.35 : 1.05;
           float tilt = mix(1.3, 0.1 + ring * 0.22 + step(0.82, fract(aInst.x * 7.0)) * 0.7, uOpen * g);
           vec2 rd = vec2(cos(a), sin(a));
-          float w = 0.27 * pow(sin(3.14159 * min(1.0, u * 0.98 + 0.02)), 0.7) * (1.0 - 0.3 * u);
+          float tipT = max(0.0, (u - 0.62) / 0.38);
+          float w = 0.34 * (0.3 + 0.7 * smoothstep(0.0, 0.38, u)) * sqrt(max(0.0, 1.0 - tipT * tipT));
           vec3 dir = vec3(rd * cos(tilt), sin(tilt));
           vec3 side = vec3(-rd.y, rd.x, 0.0);
           vec3 l = vec3(rd * 0.92, 0.0) + dir * (u * L) + side * (v * w);

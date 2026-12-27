@@ -48,10 +48,61 @@ export const spring = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : 1 - Math.exp(-6 
 const easeOut = (t: number) => 1 - Math.pow(1 - clamp(t), 3);
 
 /**
- * A ray floret: a long, pointed blade with a folded midrib, base at the
- * origin, pointing along +y, front face +z, its tip curling back.
+ * A ray floret as a real sunflower grows it: a slim claw at the base, then a
+ * broad oval blade with a full, rounded tip. It is softly cupped, with two
+ * shallow grooves, bows up from the disc and arches gently back, its margins
+ * rippling and the blade turning slightly along its length. Base at the
+ * origin, along +y, front face +z.
  */
-export function petalGeometry(length: number, width: number, fold: number, curl: number, seed = 1) {
+export function petalGeometry(length: number, width: number, cup: number, arch: number, seed = 1, twist = 0) {
+  const SL = 22;
+  const SW = 10;
+  const r = rng(seed);
+  const wob = r() * 6;
+  const wob2 = r() * 6;
+  const pos: number[] = [];
+  const uv: number[] = [];
+  const idx: number[] = [];
+  for (let i = 0; i <= SL; i++) {
+    const u = i / SL;
+    const c = smooth(0, 0.34, u);
+    const tipT = Math.max(0, (u - 0.7) / 0.3);
+    // claw → broad oval → a rounded (elliptic) end; never a point
+    const shape = (0.24 + 0.76 * c) * Math.sqrt(Math.max(0, 1 - tipT * tipT)) * (1 - 0.05 * u);
+    const hw = (width / 2) * shape;
+    const ang = twist * u * u;
+    const ca = Math.cos(ang);
+    const sa = Math.sin(ang);
+    for (let j = 0; j <= SW; j++) {
+      const v = (j / SW) * 2 - 1;
+      const x = v * hw;
+      const y = u * length;
+      let z = cup * hw * v * v; // a soft U, edges raised
+      z += 0.05 * hw * (0.5 - 0.5 * Math.cos(v * Math.PI * 3)) * Math.sin(Math.PI * u); // two shallow grooves
+      z += arch * length * (0.22 * Math.sin(Math.PI * u) - 0.55 * u * u * u); // bows up, then arches back
+      z += 0.035 * length * Math.sin(u * 8.5 + wob + v * 1.3) * Math.abs(v) ** 3; // rippling margins
+      z += 0.012 * length * Math.sin(u * 5 + wob2) * u; // no blade lies quite flat
+      pos.push(x * ca - z * sa, y, x * sa + z * ca);
+      uv.push(v * 0.5 + 0.5, u);
+    }
+  }
+  for (let i = 0; i < SL; i++) {
+    for (let j = 0; j < SW; j++) {
+      const a = i * (SW + 1) + j;
+      const b = a + SW + 1;
+      idx.push(a, a + 1, b, a + 1, b + 1, b);
+    }
+  }
+  const g = new BufferGeometry();
+  g.setAttribute("position", new BufferAttribute(new Float32Array(pos), 3));
+  g.setAttribute("uv", new BufferAttribute(new Float32Array(uv), 2));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
+}
+
+/** A bract: a pointed green blade with a folded midrib, base at the origin, along +y. */
+function bladeGeometry(length: number, width: number, fold: number, curl: number, seed = 1) {
   const SL = 16;
   const SW = 6;
   const r = rng(seed);
@@ -198,15 +249,16 @@ interface PetalSpec {
 }
 
 /**
- * Three rings of ray florets. Each opens at its own tilt (0 = flat, outward;
- * positive = leaning forward), from a bud in which every blade is folded in
- * over the disc, tips meeting at a point.
+ * Two rows of broad ray florets, overlapping like a full, opulent bloom.
+ * Each opens at its own tilt (0 = flat, outward; positive = leaning forward),
+ * from a bud in which every petal is folded in over the disc.
  */
 const RINGS = [
-  { count: 34, len: 0.18, wid: 0.034, rad: 0.97, z: -0.009, open: 0.02, bud: 2.18, delay: 0.0, fold: 0.55, curl: 0.16, off: 0 },
-  { count: 21, len: 0.152, wid: 0.038, rad: 0.92, z: -0.003, open: 0.32, bud: 2.26, delay: 0.05, fold: 0.6, curl: 0.1, off: GOLDEN_ANGLE / 2 },
-  { count: 13, len: 0.1, wid: 0.034, rad: 0.85, z: 0.006, open: 0.7, bud: 2.48, delay: 0.1, fold: 0.7, curl: 0.05, off: GOLDEN_ANGLE / 3 },
+  { count: 34, len: 0.2, wid: 0.068, rad: 0.95, z: -0.011, open: -0.04, bud: 2.18, delay: 0.0, cup: 0.4, arch: 0.18, off: 0 },
+  { count: 34, len: 0.178, wid: 0.064, rad: 0.92, z: -0.003, open: 0.2, bud: 2.32, delay: 0.06, cup: 0.5, arch: 0.12, off: Math.PI / 34 },
 ];
+/** Each ring is drawn with two petal shapes (twisting either way), so no two neighbours match. */
+const VARIANTS = 2;
 
 export interface HeroInput {
   time: number;
@@ -245,8 +297,7 @@ export class HeroSunflower {
   private lastSeeds = -1;
   private disc: Mesh;
   private discGroup = new Group();
-  private petals: InstancedMesh[] = [];
-  private petalSpecs: PetalSpec[][] = [];
+  private petals: { mesh: InstancedMesh; ring: number; specs: PetalSpec[] }[] = [];
   private bracts: InstancedMesh;
   private bractSpecs: PetalSpec[];
   private stem = new TaperTube();
@@ -347,7 +398,7 @@ export class HeroSunflower {
     this.discGroup.add(this.florets);
 
     /* ── bracts: emerald leaflets that hold the bud shut ── */
-    const bractGeo = petalGeometry(0.085, 0.042, 0.4, 0.06, 9);
+    const bractGeo = bladeGeometry(0.085, 0.042, 0.4, 0.06, 9);
     this.bracts = new InstancedMesh(
       bractGeo,
       new MeshPhysicalMaterial({ map: bractTex, side: DoubleSide, roughness: 0.38, clearcoat: 0.8, sheen: 0.6, sheenColor: new Color("#ffd27a") }),
@@ -365,19 +416,19 @@ export class HeroSunflower {
     }));
     this.head.add(this.bracts);
 
-    /* ── petals: molten gold with incandescent edges ── */
+    /* ── petals: velvety, sunlit gold, with glowing margins ── */
     this.petalMat = new MeshPhysicalMaterial({
       map: petalTex,
       side: DoubleSide,
-      roughness: 0.3,
-      emissive: new Color("#ff7a12"),
+      roughness: 0.42,
+      emissive: new Color("#ff8a0a"),
       emissiveMap: petalTex,
       emissiveIntensity: 0.2,
-      sheen: 0.8,
-      sheenRoughness: 0.35,
-      sheenColor: new Color("#ffe2a0"),
-      clearcoat: 0.35,
-      clearcoatRoughness: 0.3,
+      sheen: 0.45,
+      sheenRoughness: 0.5,
+      sheenColor: new Color("#ffc65a"),
+      clearcoat: 0.18,
+      clearcoatRoughness: 0.4,
     });
     this.petalMat.onBeforeCompile = (sh) => {
       Object.assign(sh.uniforms, this.petalUniforms);
@@ -402,22 +453,23 @@ export class HeroSunflower {
         );
     };
     RINGS.forEach((ring, ri) => {
-      const geo = petalGeometry(ring.len, ring.wid, ring.fold, ring.curl, 3 + ri);
-      const mesh = new InstancedMesh(geo, this.petalMat, ring.count);
-      mesh.instanceMatrix.setUsage(DynamicDrawUsage);
       const pr = rng(51 + ri);
-      this.petalSpecs.push(
-        Array.from({ length: ring.count }, (_, k) => ({
-          a: k * GOLDEN_ANGLE + ring.off + (pr() - 0.5) * 0.05,
-          scale: 0.92 + pr() * 0.16,
-          order: pr() * 0.4 + (k / ring.count) * 0.6,
-          twist: (pr() - 0.5) * 0.3,
-          jitter: (k % 2 ? 1 : -1) * 0.045 + (pr() - 0.5) * 0.02,
-          phase: pr() * 6.28,
-        })),
-      );
-      this.petals.push(mesh);
-      this.head.add(mesh);
+      const all = Array.from({ length: ring.count }, (_, k) => ({
+        a: (k / ring.count) * Math.PI * 2 + ring.off + (pr() - 0.5) * 0.06,
+        scale: 0.9 + pr() * 0.2,
+        order: pr() * 0.4 + ((k * 13) % ring.count) / ring.count * 0.6,
+        twist: (pr() - 0.5) * 0.35,
+        jitter: (k % 2 ? 1 : -1) * 0.05 + (pr() - 0.5) * 0.08,
+        phase: pr() * 6.28,
+      }));
+      for (let vi = 0; vi < VARIANTS; vi++) {
+        const specs = all.filter((_, k) => k % VARIANTS === vi);
+        const geo = petalGeometry(ring.len, ring.wid, ring.cup, ring.arch, 3 + ri * 7 + vi, (vi ? 1 : -1) * (0.22 + 0.1 * ri));
+        const mesh = new InstancedMesh(geo, this.petalMat, specs.length);
+        mesh.instanceMatrix.setUsage(DynamicDrawUsage);
+        this.petals.push({ mesh, ring: ri, specs });
+        this.head.add(mesh);
+      }
     });
 
     /* ── stem and leaves ── */
@@ -553,17 +605,17 @@ export class HeroSunflower {
 
     /* petals: furled to a point, then they spring open, outer ring first */
     const breathe = s.reduced ? 0 : s.life;
-    this.petals.forEach((mesh, ri) => {
+    this.petals.forEach(({ mesh, ring: ri, specs }) => {
       const ring = RINGS[ri];
-      this.petalSpecs[ri].forEach((sp, i) => {
+      specs.forEach((sp, i) => {
         const e = spring((openT - ring.delay - sp.order * 0.16) / 0.6);
-        const flutter = breathe * Math.sin(s.time * 1.2 + sp.phase) * 0.035;
-        const tilt = lerp(ring.bud + sp.jitter, ring.open, e) + flutter;
+        const flutter = breathe * Math.sin(s.time * 1.2 + sp.phase) * 0.03;
+        const tilt = lerp(ring.bud + sp.jitter * 0.6, ring.open + sp.jitter, e) + flutter;
         const e1 = Math.min(1, e);
-        const rad = HEAD_R * ring.rad * lerp(0.4, 1, e1);
-        const scale = sp.scale * lerp(0.8, 1, e1);
-        // in the bud the blades curl inward (their depth flipped), so the tips close to a point
-        this.placeLeaflet(mesh, i, sp.a, rad, ring.z, tilt, sp.twist * e1, scale, lerp(-0.7, 1, e1));
+        const rad = HEAD_R * ring.rad * lerp(0.42, 1, e1);
+        const scale = sp.scale * lerp(0.78, 1, e1);
+        // in the bud the petals cup inward (their depth flipped) and wrap the disc
+        this.placeLeaflet(mesh, i, sp.a, rad, ring.z, tilt, sp.twist * e1, scale, lerp(-0.8, 1, e1));
       });
       mesh.instanceMatrix.needsUpdate = true;
     });
@@ -574,7 +626,7 @@ export class HeroSunflower {
     this.petalUniforms.uSeam.value = Math.max(seam, flare, 0.12 * open);
     this.petalUniforms.uRim.value = 0.1 + 0.3 * open + flare * 0.5 + (budded ? 0.3 * s.charge : 0);
     this.petalUniforms.uVein.value = 0.08 + 0.22 * open;
-    this.petalMat.emissiveIntensity = 0.18 + s.backlight * 0.3 + (budded ? 0.25 * s.charge * s.pulse : 0);
+    this.petalMat.emissiveIntensity = 0.16 + s.backlight * 0.2 + (budded ? 0.25 * s.charge * s.pulse : 0);
 
     /* the seed: lit from beneath, then alight */
     const seedOn = 1 - smooth(0.0, 0.05, s.stem);

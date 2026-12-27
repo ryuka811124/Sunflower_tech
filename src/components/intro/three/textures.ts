@@ -21,50 +21,65 @@ function tex(c: HTMLCanvasElement, srgb = true): Texture {
 }
 
 /**
- * Petal: a deep ember base, a molten-orange body turning saturated gold, a
- * pale, bright tip, a sharp gold midrib and fine parallel veins.
+ * Petal: a warm amber base, a rich golden body and a pale, sunlit rim at the
+ * rounded tip, with fine parallel veins fanning out from the claw, softly
+ * raised ridges between them and a faint gold midrib.
  */
 export function petalTexture() {
-  const [c, g] = canvas(128, 512);
+  const [c, g] = canvas(256, 512);
   const grad = g.createLinearGradient(0, 512, 0, 0); // v=0 (base) at the bottom of the canvas
-  grad.addColorStop(0, "#5c0702");
-  grad.addColorStop(0.1, "#b3200a");
-  grad.addColorStop(0.28, "#f2540a");
-  grad.addColorStop(0.55, "#ff9a0a");
-  grad.addColorStop(0.82, "#ffc93a");
-  grad.addColorStop(1, "#fff1bd");
+  grad.addColorStop(0, "#9a3a03");
+  grad.addColorStop(0.1, "#e2700a");
+  grad.addColorStop(0.3, "#ffa008");
+  grad.addColorStop(0.6, "#ffbb12");
+  grad.addColorStop(0.88, "#ffcd2e");
+  grad.addColorStop(1, "#ffdc5c");
   g.fillStyle = grad;
-  g.fillRect(0, 0, 128, 512);
-  // darker flanks, so the midrib reads as a ridge
-  const side = g.createLinearGradient(0, 0, 128, 0);
-  side.addColorStop(0, "rgba(120,10,0,0.35)");
-  side.addColorStop(0.3, "rgba(120,10,0,0)");
-  side.addColorStop(0.7, "rgba(120,10,0,0)");
-  side.addColorStop(1, "rgba(120,10,0,0.35)");
+  g.fillRect(0, 0, 256, 512);
+  // slightly deeper flanks, so the blade reads as gently cupped
+  const side = g.createLinearGradient(0, 0, 256, 0);
+  side.addColorStop(0, "rgba(190,80,0,0.32)");
+  side.addColorStop(0.22, "rgba(190,80,0,0)");
+  side.addColorStop(0.78, "rgba(190,80,0,0)");
+  side.addColorStop(1, "rgba(190,80,0,0.32)");
   g.fillStyle = side;
-  g.fillRect(0, 0, 128, 512);
+  g.fillRect(0, 0, 256, 512);
   const r = rng(3);
-  // fine parallel veins converging on the tip
-  for (let i = 0; i < 19; i++) {
-    const x = 6 + (i / 18) * 116 + (r() - 0.5) * 3;
-    g.strokeStyle = `rgba(255,226,150,${0.1 + r() * 0.14})`;
-    g.lineWidth = 0.6 + r() * 0.9;
+  // fine parallel veins fanning from the claw toward the rounded tip, each in a shallow groove
+  for (let i = 0; i < 15; i++) {
+    const x = 14 + (i / 14) * 228 + (r() - 0.5) * 6;
+    const x0 = 128 + (x - 128) * 0.22;
+    const x1 = 128 + (x - 128) * 0.78;
+    g.strokeStyle = `rgba(200,96,0,${0.08 + r() * 0.06})`;
+    g.lineWidth = 6 + r() * 4;
     g.beginPath();
-    g.moveTo(64 + (x - 64) * 0.3, 512);
-    g.quadraticCurveTo(x, 280, 64 + (x - 64) * 0.15, 0);
+    g.moveTo(x0, 512);
+    g.bezierCurveTo(x, 360, x, 140, x1, 4);
+    g.stroke();
+    g.strokeStyle = `rgba(176,70,0,${0.2 + r() * 0.12})`;
+    g.lineWidth = 1 + r() * 0.8;
+    g.beginPath();
+    g.moveTo(x0, 512);
+    g.bezierCurveTo(x, 360, x, 140, x1, 4);
     g.stroke();
   }
-  // the midrib
+  // a faint midrib
   const rib = g.createLinearGradient(0, 512, 0, 0);
-  rib.addColorStop(0, "rgba(255,200,90,0.2)");
-  rib.addColorStop(0.5, "rgba(255,236,170,0.85)");
-  rib.addColorStop(1, "rgba(255,250,225,0.6)");
+  rib.addColorStop(0, "rgba(255,210,110,0.22)");
+  rib.addColorStop(0.6, "rgba(255,226,150,0.2)");
+  rib.addColorStop(1, "rgba(255,250,225,0)");
   g.strokeStyle = rib;
-  g.lineWidth = 3;
+  g.lineWidth = 4;
   g.beginPath();
-  g.moveTo(64, 512);
-  g.lineTo(64, 6);
+  g.moveTo(128, 512);
+  g.lineTo(128, 40);
   g.stroke();
+  // a pale, sunlit rim round the rounded tip
+  const tip = g.createLinearGradient(0, 60, 0, 0);
+  tip.addColorStop(0, "rgba(255,236,160,0)");
+  tip.addColorStop(1, "rgba(255,236,160,0.4)");
+  g.fillStyle = tip;
+  g.fillRect(0, 0, 256, 60);
   return tex(c);
 }
 

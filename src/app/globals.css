@@ -135,8 +135,8 @@ body {
    screen (--sun-x/--sun-y, kept up to date by the intro), so letters near the
    flower blaze white-gold and the far ones burn orange. Thin rays turn
    slowly round the sun across the letters (only once the script has laid the
-   light out across the stage: --rays-on); once every letter has landed a
-   sweep of light runs through them. */
+   light out across the stage: --rays-on); once every letter has been
+   written (in petals, on the canvas above) a sweep of light runs through them. */
 @property --ray {
   syntax: "<angle>";
   inherits: true;
@@ -175,20 +175,6 @@ body {
   -webkit-background-clip: text;
   background-clip: text;
 }
-/* the flare of each strike: a hot core and a thin horizontal streak */
-.fv-flare {
-  position: absolute;
-  left: 50%;
-  top: 52%;
-  width: 2.2em;
-  height: 2.2em;
-  margin: -1.1em 0 0 -1.1em;
-  pointer-events: none;
-  opacity: 0;
-  background:
-    linear-gradient(90deg, rgb(255 236 190 / 0), rgb(255 236 190 / 0.9) 50%, rgb(255 236 190 / 0)) center / 600% 2px no-repeat,
-    radial-gradient(circle, rgb(255 255 255 / 0.95) 0%, rgb(255 214 130 / 0.6) 16%, rgb(255 140 60 / 0.18) 40%, rgb(255 140 60 / 0) 66%);
-}
 .fv-lit {
   animation:
     fv-rays 80s linear infinite,
@@ -203,6 +189,34 @@ body {
 }
 @media (prefers-reduced-motion: reduce) {
   .fv-mark, .fv-lit { animation: none; }
+}
+
+/* ── the hold after the wordmark ──
+   Until the wordmark has been written and has stood for a moment, the
+   sections after the intro are not rendered, so no scroll (wheel, touch,
+   keys or scrollbar) can reach them. Set by the intro script only. */
+html[data-intro-hold] [data-after-intro] {
+  display: none;
+}
+[data-gate-cue] {
+  transition: color 0.6s;
+}
+[data-gate-cue] .gate-label {
+  transition: opacity 0.6s;
+}
+[data-gate-cue][data-state="off"] .gate-label,
+[data-gate-cue][data-state="wait"] .gate-label {
+  opacity: 0.45;
+}
+[data-gate-cue][data-state="open"] .gate-fill {
+  height: 50%;
+  animation: cue 2.2s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-gate-cue][data-state="open"] .gate-fill {
+    height: 100%;
+    animation: none;
+  }
 }
 
 @keyframes cue {

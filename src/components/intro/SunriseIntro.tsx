@@ -6,11 +6,14 @@ import { useEffect, useRef } from "react";
 import { brand, chapters, hero, intro, ui, type Locale } from "@/content/dictionary";
 import { Mark } from "@/components/Mark";
 import { FoldPanel } from "./FoldPanel";
+import { PetalWriter } from "./petalWriter";
 import { CHAPTERS, SEED_COUNT, SUNRISE_MIN, WORDMARK_P, clamp, fmtClock, panelState, scene, smooth } from "./timeline";
 import type { World } from "./three/World";
 
 /** The wordmark, split either side of the flower. (Its accessible name stays brand.name.) */
 const WORDS = ["Sunflower", "Tech"];
+/** Once every letter is in and clearly visible, the page waits this long before the next section can be reached. */
+const HOLD_MS = 3000;
 const RAIL = [
   { ja: "種", en: "Seed", at: 0.08 },
   { ja: "観察", en: "Observe", at: 0.25 },
@@ -46,6 +49,9 @@ export function SunriseIntro({ lang }: { lang: Locale }) {
     const chars = $$("[data-char]");
     const glyphs = $$("[data-glyph]");
     const mark = $("[data-mark]");
+    const petalCanvas = $<HTMLCanvasElement>("[data-petals]");
+    const gateCue = $("[data-gate-cue]");
+    const gateFill = $("[data-gate-fill]");
     const clock = $("[data-clock]");
     const countdown = $("[data-countdown]");
     const seedCount = $("[data-seedcount]");
@@ -100,6 +106,80 @@ export function SunriseIntro({ lang }: { lang: Locale }) {
     };
     canvas.addEventListener("webglcontextlost", onContextLost);
 
+    /* The sections after the intro stay out of reach (not rendered) until the
+       wordmark has been written and has stood, clearly, for HOLD_MS. A visitor
+       arriving by a link to a later section, or already past the intro, is never held. */
+    const html = document.documentElement;
+    const introEnd = () => root.offsetTop + root.offsetHeight - window.innerHeight;
+    const holding = () => html.hasAttribute("data-intro-hold"); // a click on "View works" may lift it too
+    let releaseAt = -1;
+    const hold = (on: boolean) => {
+      if (holding() === on) return;
+      html.toggleAttribute("data-intro-hold", on);
+      lenis?.resize();
+    };
+    hold(!(location.hash && location.hash !== "#top") && window.scrollY < introEnd() - 2);
+    const showCue = (state: "off" | "wait" | "open") => {
+      gateCue.dataset.state = state;
+      if (state !== "wait") gateFill.style.transform = state === "open" ? "" : "scaleY(0)";
+    };
+
+    /* The wordmark is written in petals, one letter at a time (see petalWriter). */
+    let markOn = false;
+    const glyphK = new Float32Array(chars.length);
+    const writer = new PetalWriter(petalCanvas, {
+      low,
+      // each letter emerges from under its petals: out of a warm blur, into focus
+      onGlyph: (i, k) => {
+        const c = chars[i];
+        if (!c) return;
+        if (k >= 1 || reduced) {
+          c.style.opacity = "1";
+          c.style.filter = "";
+          c.style.transform = "";
+          return;
+        }
+        const e = 1 - Math.pow(1 - k, 3);
+        c.style.opacity = String(Math.min(1, k * 1.7));
+        c.style.filter = `blur(${((1 - e) * 9).toFixed(2)}px) brightness(${(1 + (1 - e) * 1.3).toFixed(3)})`;
+        c.style.transform = `scale(${(0.95 + 0.05 * e).toFixed(4)})`;
+        if (glyphK[i] === 0 && k > 0) world?.kick(0.05);
+        glyphK[i] = k;
+      },
+      onDone: () => {
+        mark.classList.add("fv-lit");
+        if (holding()) {
+          releaseAt = performance.now() + HOLD_MS;
+          showCue("wait");
+        } else showCue("open");
+      },
+    });
+    if (params.has("debug")) (window as unknown as { __sfPetals?: PetalWriter }).__sfPetals = writer;
+    const resetMark = () => {
+      writer.reset();
+      glyphK.fill(0);
+      mark.classList.remove("fv-lit");
+      chars.forEach((c) => {
+        c.style.opacity = "0";
+        c.style.filter = "";
+        c.style.transform = "";
+      });
+      releaseAt = -1;
+      showCue("off");
+    };
+    const playMark = () => {
+      layoutGlyphs();
+      if (reduced) {
+        writer.showAll(chars.length);
+        return;
+      }
+      const hs = world?.headScreen;
+      const from =
+        hs && hs.vis > 0.2
+          ? { x: hs.x * W, y: (1 - hs.y) * H, r: Math.max(24, hs.r * W) }
+          : { x: W / 2, y: H * 0.45, r: Math.min(W, H) * 0.08 };
+      writer.play(glyphs, chars.map((c) => Number(c.dataset.w)), stage, from);
+    };
     /* sizes */
     let W = 0;
     let H = 0;
@@ -123,6 +203,7 @@ export function SunriseIntro({ lang }: { lang: Locale }) {
       W = stage.clientWidth;
       H = stage.clientHeight;
       world?.resize(W, H);
+      writer.resize(W, H);
       stage.style.setProperty("--stage-w", `${W}px`);
       stage.style.setProperty("--stage-h", `${H}px`);
       stage.style.setProperty("--rays-on", "1");
@@ -137,75 +218,6 @@ export function SunriseIntro({ lang }: { lang: Locale }) {
     resize();
     document.fonts?.ready.then(() => !disposed && layoutGlyphs());
 
-    /* The wordmark strikes in, one letter at a time, each blow a flash of light. */
-    let markOn = false;
-    let markAnims: Animation[] = [];
-    let markTimers: number[] = [];
-    const resetMark = () => {
-      markTimers.forEach((t) => clearTimeout(t));
-      markAnims.forEach((a) => a.cancel());
-      markTimers = [];
-      markAnims = [];
-      mark.classList.remove("fv-lit");
-      chars.forEach((c) => (c.style.opacity = "0"));
-    };
-    const playMark = () => {
-      layoutGlyphs();
-      if (reduced) {
-        chars.forEach((c) => (c.style.opacity = "1"));
-        mark.classList.add("fv-lit");
-        return;
-      }
-      chars.forEach((c, j) => {
-        const tech = c.dataset.w === "1";
-        const last = j === chars.length - 1;
-        const delay = j * 92 + (tech ? 260 : 0); // a beat before "Tech"
-        markTimers.push(
-          window.setTimeout(() => {
-            c.style.opacity = "1";
-            markAnims.push(
-              c.animate(
-                [
-                  { opacity: 0, transform: `translate3d(0,-0.1em,0) scale(${tech ? 3.2 : 2.6})`, filter: "blur(12px) brightness(4)" },
-                  { opacity: 1, transform: "translate3d(0,0.02em,0) scale(0.9)", filter: "blur(0px) brightness(3)", offset: 0.3 },
-                  { opacity: 1, transform: "translate3d(0,0,0) scale(1.05)", filter: "blur(0px) brightness(1.8)", offset: 0.52 },
-                  { opacity: 1, transform: "translate3d(0,0,0) scale(1)", filter: "blur(0px) brightness(1)" },
-                ],
-                { duration: 640, easing: "cubic-bezier(.22,.9,.3,1)", fill: "both" },
-              ),
-            );
-            const flare = c.querySelector(".fv-flare");
-            if (flare)
-              markAnims.push(
-                flare.animate(
-                  [
-                    { opacity: 0, transform: "scale(0.3)" },
-                    { opacity: 1, transform: "scale(1)", offset: 0.16 },
-                    { opacity: 0, transform: "scale(1.8)" },
-                  ],
-                  { duration: 720, easing: "ease-out" },
-                ),
-              );
-            const word = c.closest<HTMLElement>("[data-word]");
-            if (word)
-              markAnims.push(
-                word.animate(
-                  [
-                    { transform: "translate3d(0,0,0)" },
-                    { transform: "translate3d(-0.03em,0.025em,0)" },
-                    { transform: "translate3d(0.02em,-0.012em,0)" },
-                    { transform: "translate3d(0,0,0)" },
-                  ],
-                  { duration: 200 },
-                ),
-              );
-            world?.kick(last ? 0.9 : tech ? 0.45 : 0.3);
-          }, delay),
-        );
-      });
-      // when the last letter has landed, a sweep of sunlight runs across the whole mark
-      markTimers.push(window.setTimeout(() => mark.classList.add("fv-lit"), chars.length * 92 + 260 + 420));
-    };
     const ro = new ResizeObserver(resize);
     ro.observe(stage);
     panels.forEach((p) => ro.observe(p.ghost));
@@ -238,7 +250,22 @@ export function SunriseIntro({ lang }: { lang: Locale }) {
       lenis?.raf(t);
       raf = requestAnimationFrame(loop);
       const dt = Math.min(0.05, (t - prevT) / 1000);
+      const rdt = Math.min(0.25, (t - prevT) / 1000); // real time, for the petals' own clock
       prevT = t;
+
+      /* the hold: count down once the wordmark is complete, then let the page go on */
+      if (releaseAt > 0 && !holding()) {
+        releaseAt = -1;
+        showCue("open");
+      } else if (releaseAt > 0) {
+        const left = releaseAt - t;
+        gateFill.style.transform = `scaleY(${clamp(1 - left / HOLD_MS)})`;
+        if (left <= 0) {
+          releaseAt = -1;
+          hold(false);
+          showCue("open");
+        }
+      }
 
       const rect = root.getBoundingClientRect();
       if (rect.bottom < 0 || rect.top > window.innerHeight || !W || !H) return; // off screen: do nothing
@@ -274,6 +301,8 @@ export function SunriseIntro({ lang }: { lang: Locale }) {
           }
         }
       }
+
+      writer.frame(rdt);
 
       // DOM writes only when the scroll position (or size) changed.
       if (p === lastP && !dirty) return;
@@ -320,6 +349,7 @@ export function SunriseIntro({ lang }: { lang: Locale }) {
       } else if (markOn && p < WORDMARK_P - 0.04) {
         markOn = false;
         resetMark();
+        if (window.scrollY < introEnd() - 2) hold(true); // coming back down, the wordmark is written again
       }
       fvParts.forEach((el) => {
         const d = Number(el.dataset.fv) * 0.011;
@@ -328,6 +358,7 @@ export function SunriseIntro({ lang }: { lang: Locale }) {
         el.style.transform = `translate3d(0, ${(1 - a) * 22}px, 0)`;
       });
       hint.style.opacity = String(smooth(0.97, 1, p));
+      gateCue.style.opacity = String(smooth(0.97, 1, p));
 
       /* HUD */
       const clk = fmtClock(s.minutes);
@@ -364,6 +395,7 @@ export function SunriseIntro({ lang }: { lang: Locale }) {
       disposed = true;
       cancelAnimationFrame(raf);
       resetMark();
+      hold(false);
       canvas.removeEventListener("webglcontextlost", onContextLost);
       world?.dispose();
       world = null;
@@ -382,6 +414,13 @@ export function SunriseIntro({ lang }: { lang: Locale }) {
     const lenis = lenisRef.current;
     if (lenis) lenis.scrollTo(target, { duration: where === "end" ? 2.8 : 2.2, easing: (x) => 1 - Math.pow(1 - x, 3) });
     else window.scrollTo({ top: target, behavior: "instant" });
+  };
+
+  /* "View works" and "Contact" are deliberate: they open the way at once. */
+  const releaseHold = () => {
+    if (!document.documentElement.hasAttribute("data-intro-hold")) return;
+    document.documentElement.removeAttribute("data-intro-hold");
+    lenisRef.current?.resize();
   };
 
   /* A keyboard user who tabs into the first view before it has appeared gets taken there. */
@@ -522,13 +561,15 @@ export function SunriseIntro({ lang }: { lang: Locale }) {
                       <span data-glyph className="fv-glyph">
                         {c}
                       </span>
-                      <span aria-hidden className="fv-flare" />
                     </span>
                   ))}
                 </span>
               ))}
             </h1>
           </div>
+
+          {/* the petals that write the wordmark, and its scent */}
+          <canvas data-petals aria-hidden className="pointer-events-none absolute inset-0 h-full w-full" />
 
           <div className="absolute inset-x-0 bottom-0 px-5 pb-[84px] lg:flex lg:items-end lg:justify-between lg:gap-[26vw] lg:px-[6vw] lg:pb-[13vh]">
             <div className="lg:max-w-[33vw]">
@@ -550,6 +591,7 @@ export function SunriseIntro({ lang }: { lang: Locale }) {
             <div data-fv="3" className="js-anim mt-5 flex flex-wrap items-center gap-3 lg:mt-0 lg:max-w-[30vw] lg:justify-end">
               <a
                 href="#works"
+                onClick={releaseHold}
                 className="group inline-flex items-center gap-3 rounded-full bg-[linear-gradient(135deg,#fff6d8_0%,#ffc95a_45%,#ff8a3c_100%)] px-6 py-3.5 text-[14px] font-semibold text-ink shadow-[0_10px_40px_-8px_rgb(255_150_50/0.85),inset_0_1px_0_rgb(255_255_255/0.7)] transition-[filter,box-shadow] hover:brightness-110 hover:shadow-[0_12px_48px_-6px_rgb(255_170_70/1),inset_0_1px_0_rgb(255_255_255/0.7)]"
               >
                 {hero.ctaWorks[lang]}
@@ -557,6 +599,7 @@ export function SunriseIntro({ lang }: { lang: Locale }) {
               </a>
               <a
                 href="#contact"
+                onClick={releaseHold}
                 className="group inline-flex items-center gap-3 rounded-full border border-white/25 bg-white/[0.06] px-6 py-3.5 text-[14px] font-medium text-cream backdrop-blur-md transition-colors hover:border-[#ffd27a]/70 hover:bg-white/10"
               >
                 {hero.ctaContact[lang]}
@@ -620,6 +663,20 @@ export function SunriseIntro({ lang }: { lang: Locale }) {
               <span className="hud-dim">{lang === "ja" ? r.en : r.ja}</span>
             </div>
           ))}
+        </div>
+
+        {/* while the wordmark stands, a line fills; then the way on opens */}
+        <div
+          data-gate-cue
+          data-state="off"
+          aria-hidden
+          className="pointer-events-none absolute bottom-[3vh] left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 font-mono text-[10px] uppercase tracking-[0.24em] text-cream/75 lg:flex"
+          style={{ opacity: 0 }}
+        >
+          <span className="gate-label">{ui.scroll[lang]}</span>
+          <span className="relative block h-10 w-px overflow-hidden bg-cream/20">
+            <span data-gate-fill className="gate-fill absolute inset-0 origin-top bg-cream" style={{ transform: "scaleY(0)" }} />
+          </span>
         </div>
 
         <p

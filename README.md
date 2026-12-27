@@ -22,9 +22,11 @@ drives everything; there is no autoplay.
 | 0.08 – 0.62 | Four paper panels unfold and fold away (種 Seed, 観察 Observe, 設計 Design, 実装 Build). The light rides up the growing stem into a closed bud; 610 seeds form inside it and lights switch on across the lake in a golden-angle spiral. During "Design" a holographic blueprint of the golden angle (13/21 spirals, 137.508°) floats round the bud. |
 | 0.62 – 0.765 | The bud gathers light: seams of light open between its furled petals, its heartbeat quickens, sparks spiral in and gold rings close round it. |
 | 0.765 | The burst: a breath in, a white flash, a shockwave across the screen and the lake, an explosion of sparks, and the petals spring open. The sun blazes; a meadow of glowing flowers grows out behind the shockwave (そして、咲く。). |
-| 0.88 – 1 | First view: the sun stands behind the flower, its light pouring between the petals. "Sunflower" (left) and "Tech" (right) strike in one letter at a time, lit by the sun's rays. The flower and the meadow turn toward the visitor, and the flower follows the cursor. |
+| 0.88 – 1 | First view: the sun stands behind the flower, its light pouring between the petals. "Sunflower" (left) and "Tech" (right) are written one letter at a time in petals: petals leave the flower, gather into the shape of each letter, and the letter emerges as they melt into it, breathing out wisps of scent and pollen. When every letter is in, the page holds for about 3 seconds before the next section can be reached. The flower and the meadow turn toward the visitor, and the flower follows the cursor. |
 
 The seed's eruption, the burst and the wordmark play on their own clocks once scrolling reaches them, so they always run at full speed; scrolling back rewinds them.
+
+**The hold after the wordmark.** Until the wordmark has been written and has stood for 3 seconds (`HOLD_MS` in `SunriseIntro.tsx`), the sections after the intro are not rendered (`html[data-intro-hold]`), so no wheel, touch, key or scrollbar can reach them. A line at the bottom centre fills during those 3 seconds. Clicking "View works" or "Contact" lifts the hold at once (a deliberate choice), and a visitor arriving by a link to a later section (`/ja#works`) is never held. Scrolling back up past the first view and down again writes the wordmark again, and holds again.
 
 The scene is a real-time 3D world made with [three.js](https://threejs.org/) (`three` 0.188). It is deliberately fantastical rather than photographic.
 
@@ -36,13 +38,14 @@ The scene is a real-time 3D world made with [three.js](https://threejs.org/) (`t
   - `lake.ts`: the mirror lake (a real mirror camera on capable devices), with ripples, the light from beneath the seed, the burst's shockwave and glitter under the sun.
   - `spiral.ts`: the golden-angle lights on the lake, with a sweeping spiral arm and a ring of light that runs to the horizon.
   - `meadow.ts`: the glowing flowers on the spiral arms (one draw call; shape, opening, sway and facing are computed on the GPU).
-  - `hero.ts`: the main sunflower: stem, 7 leaves, 34 bracts, three rings of pointed petals (34 + 21 + 13) that furl into a bud and spring open with lit edges, and 610 florets that ignite from the centre.
+  - `hero.ts`: the main sunflower: stem, 7 leaves, 34 bracts, two rows of broad, round-tipped petals (34 + 34, cupped, gently arched, with rippling margins) that furl into a bud and spring open with lit edges, and 610 florets that ignite from the centre.
   - `burst.ts`: the light of the story: the beam from below, the sun-star, sparks gathering into the bud, the explosion of sparks and the shockwave ring.
   - `blueprint.ts`: the golden-angle blueprint shown round the bud in the "Design" chapter.
   - `halo.ts`: the gold astrolabe round the flower head (it closes in on the charging bud and flies out at the burst).
   - `fx.ts`: floating light: drifting sparks and bokeh that part around the cursor, and a golden vortex round the flower.
   - `post.ts`: light shafts (from the seed, the bud or the sun), anamorphic streaks, bloom, and the final grade with the flash and the shockwave distortion.
   - `textures.ts`: petal, leaf and seed textures, drawn in code (no image files).
+- `src/components/intro/petalWriter.ts`: the wordmark written in petals (a 2D canvas over the first view): it samples each letter's shape from the real font at its place on screen, flies petals from the flower into it, and draws the scent (glow, wisps, pollen).
 - `src/components/intro/SunriseIntro.tsx`: the stage, HUD and first view, plus the animation loop. It writes styles straight to the DOM; React does not re-render while scrolling.
 - `src/components/intro/FoldPanel.tsx`: the paper panel, folded in three like a letter.
 - `src/content/dictionary.ts`: **all copy, both languages**. Edit the text here.
@@ -59,7 +62,7 @@ URL options for testing:
 |---|---|
 | `?quality=low` / `?quality=high` | Force the light or the full scene. |
 | `?snap` | The camera and the flower follow instantly, with no easing (for screenshots). |
-| `?debug` | Exposes `window.__sfWorld.debugState()` (the flower's facing direction, the moments' clocks) for automated checks. |
+| `?debug` | Exposes `window.__sfWorld.debugState()` (the flower's facing direction, the moments' clocks) and `window.__sfPetals` (the petal writer: set `paused = true`, then `step(seconds)`) for automated checks and stills. |
 | `?fx=0.4` | Freeze the seed's eruption and the burst at that many seconds (for screenshots of a single moment). |
 
 ## Languages
@@ -71,7 +74,7 @@ URL options for testing:
 ## Accessibility
 
 - "Skip intro" (top right) jumps to the first view. "Replay intro" goes back.
-- `prefers-reduced-motion`: no smooth-scroll, panels fade instead of folding, the ambient motion (aurora, water, particles) slows right down, there are no flashes or shakes (the bud is simply open), and the wordmark appears without the strikes.
+- `prefers-reduced-motion`: no smooth-scroll, panels fade instead of folding, the ambient motion (aurora, water, particles) slows right down, there are no flashes or shakes (the bud is simply open), and the wordmark appears at once, without petals or scent (the 3-second hold still applies).
 - Without JavaScript, only the first view is shown.
 - Panel text is real HTML. The 3D canvas is decorative (`aria-hidden`).
 
@@ -83,6 +86,6 @@ The Works / About / Contact sections are placeholders marked "準備中 / In pre
 
 ```bash
 git add -A
-git commit -m "Sunflower_tech: new sunflower, seed eruption and bud burst, split wordmark"
+git commit -m "Sunflower_tech: broad sunflower petals, wordmark written in petals with scent, 3 s hold before the next section"
 git push
 ```

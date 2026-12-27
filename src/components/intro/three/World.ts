@@ -18,7 +18,7 @@ import { createBlueprint } from "./blueprint";
 import { createBurst } from "./burst";
 import { createFx } from "./fx";
 import { createHalo } from "./halo";
-import { HeroSunflower, INHALE, spring } from "./hero";
+import { HEAD_R, HeroSunflower, INHALE, spring } from "./hero";
 import { createLake } from "./lake";
 import { createMeadow } from "./meadow";
 import { createPost } from "./post";
@@ -129,6 +129,9 @@ export class World {
   renderer: WebGLRenderer;
   /** where the sun is on screen (0..1, y up) and how visible it is, for the DOM wordmark */
   sunScreen = { x: 0.5, y: 0.6, vis: 0 };
+  /** where the flower head is on screen (0..1, y up) and its radius (fraction of the width), for the petals of the wordmark */
+  headScreen = { x: 0.5, y: 0.5, vis: 0, r: 0.08 };
+  private hv = new Vector3();
   private scene = new Scene();
   private camera = new PerspectiveCamera(36, 1, 0.05, 3000);
   private sky: SkyDome;
@@ -180,7 +183,7 @@ export class World {
     return { facing: [f.x, f.y, f.z], burst: this.bloom.t, ignite: this.ignite.t };
   }
 
-  /** a jolt of light and a small shake, when a letter of the wordmark strikes */
+  /** a breath of light (and the faintest shake), as each letter of the wordmark forms */
   kick(amount: number) {
     if (this.reduced) return;
     this.kickAmt = Math.min(1.6, this.kickAmt + amount);
@@ -513,6 +516,10 @@ export class World {
     /* light shafts from the seed, the bud, then the sun */
     const coreS = this.screenOf(this.hero.core, { x: 0, y: 0, vis: 0 });
     const sunS = this.screenOf(this.v3.copy(cam.position).addScaledVector(sunDir, 500).clone(), this.sunScreen);
+    this.screenOf(this.hero.headCenter, this.headScreen);
+    const hx = this.headScreen.x;
+    this.hv.set(1, 0, 0).applyQuaternion(cam.quaternion).multiplyScalar(HEAD_R * 1.9 * this.hero.head.scale.x).add(this.hero.headCenter).project(cam);
+    this.headScreen.r = Math.abs(this.hv.x * 0.5 + 0.5 - hx);
     const toSun = smooth(0.82, 0.95, p) * (budded ? 0 : 1);
     const rays = this.post.rays;
     rays.center.set(lerp(coreS.x, sunS.x, toSun), lerp(coreS.y, sunS.y, toSun));

@@ -27,7 +27,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         <SunriseIntro lang={lang} />
 
         {sections.map((s, i) => (
-          <section key={s.id} id={s.id} className="border-t border-ink/10 bg-cream px-5 py-24 md:px-[6vw] md:py-32">
+          <section key={s.id} id={s.id} data-after-intro className="border-t border-ink/10 bg-cream px-5 py-24 md:px-[6vw] md:py-32">
             <div className="grid gap-6 md:grid-cols-[1fr_2fr] md:gap-12">
               <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-ink-soft">
                 {String(i + 1).padStart(2, "0")} — {s.title.en}
@@ -49,7 +49,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         ))}
       </main>
 
-      <footer className="flex flex-col gap-4 bg-ink px-5 py-10 text-cream/70 md:flex-row md:items-center md:justify-between md:px-[6vw]">
+      <footer data-after-intro className="flex flex-col gap-4 bg-ink px-5 py-10 text-cream/70 md:flex-row md:items-center md:justify-between md:px-[6vw]">
         <p className="flex items-center gap-2.5 text-cream">
           <Mark className="h-5 w-5 text-petal" />
           <span className="font-display-en text-[16px] font-semibold tracking-[-0.02em]">
