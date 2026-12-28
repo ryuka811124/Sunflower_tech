@@ -33,6 +33,14 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 
+/* No visible scrollbars anywhere; the page and inner panels still scroll by wheel, touch and keys. */
+* {
+  scrollbar-width: none;
+}
+*::-webkit-scrollbar {
+  display: none;
+}
+
 body {
   font-family: var(--font-sans);
   font-feature-settings: "palt" 1;
