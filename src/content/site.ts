@@ -193,12 +193,31 @@ const kura: Work = {
   },
 };
 
+/** Project 04: attendance and working-hours management under Japanese labour law. */
+const kizami: Work = {
+  id: "kizami",
+  category: "system",
+  title: { ja: "刻 — 勤怠・労働時間管理システム", en: "Kizami — Attendance & Working-Hours Management" },
+  summary: {
+    ja: "従業員の勤怠と労働時間を管理するシステムです。PC とスマートフォンのブラウザから出退勤を打刻し、残業・有給休暇・打刻修正を申請すると、上長と人事による承認ワークフローで処理されます。労働基準法（32・34・36・37・39 条）に沿って法定内・法定外残業、深夜・休日労働、36協定の上限、有給休暇の付与と年 5 日の取得義務を計算し、打刻漏れ・休憩不足・未承認の残業・普段と異なる勤務などの例外を毎晩自動で検知します。月次集計と月次締めのあとは給与ソフト取込用の CSV（Shift_JIS / UTF-8）を出力し、すべての変更はハッシュチェーンつきの追記専用監査ログに残ります。",
+    en: "An attendance and working-hours system for employees. Staff clock in and out from a PC or a phone browser and request overtime, paid leave and punch corrections, which go through an approval workflow with their manager and HR. Following Japan's Labour Standards Act (Articles 32, 34, 36, 37 and 39), it calculates statutory and non-statutory overtime, night and holiday work, Article 36 agreement limits, paid-leave grants and the 5-day leave obligation, and a nightly job flags exceptions such as missing punches, short breaks, unapproved overtime and unusual hours. Months are summarised and closed, then exported as a payroll CSV (Shift_JIS or UTF-8), and every change is kept in an append-only audit log with a hash chain.",
+  },
+  year: "2026",
+  tech: ["C#", ".NET 10", "ASP.NET Core", "PostgreSQL", "Npgsql", "Dapper", "Next.js", "React", "TypeScript", "Tailwind CSS", "xUnit", "Vitest", "Playwright"],
+  featured: true,
+  video: {
+    src: "/works/kizami-video.mp4",
+    poster: "/works/kizami-poster.jpg",
+  },
+};
+
 /** Real projects first, then placeholders to replace. Keep about two featured per category for the top page. */
 export const works: Work[] = [
   hinata,
   sakiyomi,
   kura,
-  ...categories.flatMap((c) => [1, 2, 3, 4].filter((n) => !(c.id === "system" && n >= 2)).map((n) => placeholderWork(c.id, n, n <= 2))),
+  kizami,
+  ...categories.flatMap((c) => [1, 2, 3, 4].filter((n) => c.id !== "system").map((n) => placeholderWork(c.id, n, n <= 2))),
 ];
 
 export const featuredWorks = (limit = 8) => works.filter((w) => w.featured).slice(0, limit);
