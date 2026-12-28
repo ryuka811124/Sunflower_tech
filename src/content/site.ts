@@ -133,8 +133,27 @@ const placeholderWork = (category: CategoryId, n: number, featured: boolean): Wo
   featured,
 });
 
-/** Replace these with real projects. Keep about two featured per category for the top page. */
-export const works: Work[] = categories.flatMap((c) => [1, 2, 3, 4].map((n) => placeholderWork(c.id, n, n <= 2)));
+/** Project 01: the integrated management system. */
+const hinata: Work = {
+  id: "hinata",
+  category: "system",
+  title: { ja: "ひなた — 顧客・予約・会計 統合管理システム", en: "Hinata — Customer, Reservation & Finance Management" },
+  summary: {
+    ja: "予約制のお店のための統合管理システム。二重予約を防ぐ予約カレンダー、完了した施術からの請求書の自動作成、入金・経費・月次レポートまでをひとつのデータで管理します。単体・コンポーネント・E2E テストを通してから GitHub Pages に自動公開。",
+    en: "An integrated back office for appointment-based businesses: a booking calendar that refuses double bookings, invoices drafted from completed work, payments, expenses and monthly reports, all on one connected record. Unit, component and end-to-end tests run before every automatic deploy to GitHub Pages.",
+  },
+  year: "2026",
+  tech: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Zod", "Vitest", "Playwright", "GitHub Actions"],
+  featured: true,
+  url: "https://ryuka811124.github.io/hinata/",
+  image: "/works/hinata.png",
+};
+
+/** Real projects first, then placeholders to replace. Keep about two featured per category for the top page. */
+export const works: Work[] = [
+  hinata,
+  ...categories.flatMap((c) => [1, 2, 3, 4].filter((n) => !(c.id === "system" && n === 4)).map((n) => placeholderWork(c.id, n, n <= 2))),
+];
 
 export const featuredWorks = (limit = 8) => works.filter((w) => w.featured).slice(0, limit);
 
