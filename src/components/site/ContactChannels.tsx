@@ -8,48 +8,42 @@ type Channel = "email" | "chatwork" | "line";
 
 const CHANNELS: { id: Channel; tint: string }[] = [
   { id: "email", tint: "#ffc535" },
-  { id: "chatwork", tint: "#ff6b4f" },
-  { id: "line", tint: "#2fd27a" },
+  { id: "chatwork", tint: "#f03748" },
+  { id: "line", tint: "#06c755" },
 ];
 
-/* ───────────── icons ───────────── */
+/* ───────────── icons ─────────────
+   Full colour. LINE: the official LINE icon (green tile, white bubble; path from
+   Simple Icons, CC0, after line.me/en/logo). Chatwork: Chatwork's own app icon,
+   served unaltered from /public/contact/chatwork.png (from go.chatwork.com).
+   Email has no brand of its own: a gold tile in the site's colours. */
 
-function Icon({ id, className }: { id: Channel; className?: string }) {
-  const common = {
-    viewBox: "0 0 24 24",
-    fill: "none",
-    stroke: "currentColor",
-    strokeWidth: 1.35,
-    strokeLinecap: "round" as const,
-    strokeLinejoin: "round" as const,
-    className,
-    "aria-hidden": true,
-  };
-  if (id === "email")
+const LINE_PATH =
+  "M19.365 9.863c.349 0 .63.285.63.631 0 .345-.281.63-.63.63H17.61v1.125h1.755c.349 0 .63.283.63.63 0 .344-.281.629-.63.629h-2.386c-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63h2.386c.346 0 .627.285.627.63 0 .349-.281.63-.63.63H17.61v1.125h1.755zm-3.855 3.016c0 .27-.174.51-.432.596-.064.021-.133.031-.199.031-.211 0-.391-.09-.51-.25l-2.443-3.317v2.94c0 .344-.279.629-.631.629-.346 0-.626-.285-.626-.629V8.108c0-.27.173-.51.43-.595.06-.023.136-.033.194-.033.195 0 .375.104.495.254l2.462 3.33V8.108c0-.345.282-.63.63-.63.345 0 .63.285.63.63v4.771zm-5.741 0c0 .344-.282.629-.631.629-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63.346 0 .628.285.628.63v4.771zm-2.466.629H4.917c-.345 0-.63-.285-.63-.629V8.108c0-.345.285-.63.63-.63.348 0 .63.285.63.63v4.141h1.756c.348 0 .629.283.629.63 0 .344-.282.629-.629.629M24 10.314C24 4.943 18.615.572 12 .572S0 4.943 0 10.314c0 4.811 4.27 8.842 10.035 9.608.391.082.923.258 1.058.59.12.301.079.766.038 1.08l-.164 1.02c-.045.301-.24 1.186 1.049.645 1.291-.539 6.916-4.078 9.436-6.975C23.176 14.393 24 12.458 24 10.314";
+
+function BrandIcon({ id, className = "" }: { id: Channel; className?: string }) {
+  if (id === "line")
     return (
-      <svg {...common}>
-        <rect x="3" y="5.5" width="18" height="13" rx="2.6" />
-        <path d="M3.9 7.3 12 13.1l8.1-5.8" />
-        <path d="M3.9 17.2 9.6 11.6M20.1 17.2l-5.7-5.6" opacity=".45" />
-      </svg>
+      <span className={`brand-tile brand-tile--line ${className}`} aria-hidden>
+        <svg viewBox="0 0 24 24">
+          <path d={LINE_PATH} fill="#fff" />
+        </svg>
+      </span>
     );
   if (id === "chatwork")
     return (
-      <svg {...common}>
-        <path d="M17.3 9.2h.3a2.4 2.4 0 0 1 2.4 2.4v3.6a2.4 2.4 0 0 1-2.4 2.4v2.5l-2.9-2.5h-2.6a2.4 2.4 0 0 1-2.4-2.4v-.3" opacity=".55" />
-        <path d="M6.4 4h8.5a2.4 2.4 0 0 1 2.4 2.4v4.9a2.4 2.4 0 0 1-2.4 2.4H9.4l-3.3 2.8v-2.8a2.4 2.4 0 0 1-2.1-2.4V6.4A2.4 2.4 0 0 1 6.4 4Z" />
-        <circle cx="7.8" cy="8.9" r=".55" fill="currentColor" stroke="none" />
-        <circle cx="10.65" cy="8.9" r=".55" fill="currentColor" stroke="none" />
-        <circle cx="13.5" cy="8.9" r=".55" fill="currentColor" stroke="none" />
-      </svg>
+      <span className={`brand-tile brand-tile--chatwork ${className}`} aria-hidden>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/contact/chatwork.png" alt="" width={180} height={180} />
+      </span>
     );
   return (
-    <svg {...common}>
-      <path d="M12 3.8c-5 0-9 3.2-9 7.2 0 3.5 3.1 6.5 7.3 7.1l-.35 2.3c-.06.42.36.7.72.5 2.6-1.4 5.6-3.5 7.5-5.6C19.8 13.9 21 12.5 21 11c0-4-4-7.2-9-7.2Z" />
-      <text x="12" y="12.75" textAnchor="middle" fontSize="4.3" fontWeight="700" letterSpacing=".15" fill="currentColor" stroke="none" fontFamily="system-ui, sans-serif">
-        LINE
-      </text>
-    </svg>
+    <span className={`brand-tile brand-tile--email ${className}`} aria-hidden>
+      <svg viewBox="0 0 24 24">
+        <rect x="3" y="5.5" width="18" height="13" rx="2.4" fill="#fff" />
+        <path d="M3.6 7.2 12 13.2l8.4-6" fill="none" stroke="#e08a0c" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    </span>
   );
 }
 
@@ -247,7 +241,7 @@ export function ContactChannels({ lang }: { lang: Locale }) {
               <span className="channel-orb">
                 <PetalRing />
                 <span className="channel-ring" aria-hidden />
-                <Icon id={id} className="channel-icon" />
+                <BrandIcon id={id} className="channel-icon" />
               </span>
               <span className="channel-name">{c[id].label[lang]}</span>
               <span className="channel-hint">{c[id].hint[lang]}</span>
@@ -268,9 +262,7 @@ export function ContactChannels({ lang }: { lang: Locale }) {
           <div className="channel-panel">
             <div className="flex items-start justify-between gap-6">
               <div className="flex items-center gap-4">
-                <span className="channel-badge" aria-hidden>
-                  <Icon id={open} className="h-6 w-6" />
-                </span>
+                <BrandIcon id={open} className="brand-tile--badge" />
                 <div>
                   <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-petal/80">{c[open].label.en}</p>
                   <h2 id="channel-dialog-title" className="font-display mt-1 text-[22px] font-bold leading-tight text-cream sm:text-[26px]">

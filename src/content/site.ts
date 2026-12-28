@@ -226,9 +226,9 @@ export const timeline: Year[] = Array.from({ length: 2026 - START_YEAR + 1 }, (_
 
 export const contact = {
   /** Your Chatwork ID (Chatwork › Settings › Chatwork ID). The button opens https://www.chatwork.com/<id>. Empty = not offered yet. */
-  chatworkId: "",
+  chatworkId: "ryuka811124",
   /** Your LINE link: an official account's https://lin.ee/… link, or a https://line.me/ti/p/… friend link. Empty = not offered yet. */
-  lineUrl: "",
+  lineUrl: "https://line.me/ti/p/mHPCm64QeF",
   /** Optional LINE QR code image in /public, e.g. "/contact/line-qr.png" (from LINE › Add friends › QR code). Shown for computer visitors. */
   lineQr: "",
 };

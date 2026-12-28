@@ -29,7 +29,7 @@ Everything personal lives in one file, and every placeholder is in `[square brac
 - `stack`: the tech stack groups. The Frontend group lists what this site itself is built with; fill the others with technologies you have really used.
 - `works`: one entry per project: `category`, `title`, `summary` (ja/en), `year`, `tech`, and optionally `url` (adds a "Visit" link) and `image` (a 16:10 image in `/public`; without it a drawn cover is used). `featured: true` puts it on the top page (the first 8).
 - `timeline`: one entry per year from 2017 to today: headline, overview and key points.
-- `contact`: `chatworkId`, `lineUrl` and optionally `lineQr` (an image in `/public`). While one is empty, its window suggests email instead. Your email address is **not** kept here: see *Contact*.
+- `contact`: `chatworkId`, `lineUrl` and optionally `lineQr` (an image in `/public`). While one is empty, its window suggests email instead. The icons are full colour: LINE's official icon, Chatwork's own app icon (`public/contact/chatwork.png`, unaltered, from go.chatwork.com) and a gold email tile. Your email address is **not** kept here: see *Contact*.
 
 Page copy (headings, leads, form labels) is in `src/content/dictionary.ts`.
 
