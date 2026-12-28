@@ -1,6 +1,6 @@
 # Sunflower_tech
 
-Bilingual (日本語 / English) portfolio: a landing page that opens with a scroll-driven sunrise intro, plus About, Works and Contact pages.
+Bilingual (日本語 / English) portfolio: a landing page that opens with a scroll-driven sunrise intro, plus About, Services We Offer and Contact pages.
 
 ## Run
 
@@ -14,12 +14,12 @@ npm run build && npm start
 
 | Page | What it has |
 |---|---|
-| `/ja`, `/en` (top) | The intro and first view, then a landing page: **01 Tech stack** (links to About › Tech stack), **02 Works** (the first 8 featured works, category links and "View more" → Works), **03 Contact** (→ Contact). A header slides in once the visitor is past the intro. |
+| `/ja`, `/en` (top) | The intro and first view, then a landing page: **01 Tech stack** (links to About › Tech stack), **02 Services We Offer** (the first 8 featured works, category links and "View more" → Services We Offer), **03 Contact** (→ Contact). A header slides in once the visitor is past the intro. |
 | `/[lang]/about` | Profile, how I work (the intro's four steps), the tech stack (`#stack`), and the journey 2017 → today: as you scroll, a large year rolls to the year in the middle of the screen, with its headline and a progress line (on phones, a band under the header). |
-| `/[lang]/works` | Every work, grouped by category (Web / Apps / AI / Systems), with a sticky bar to jump between categories. |
-| `/[lang]/contact` | A contact form, the steps of working together, reply time and links. The form has no server: it opens the visitor's email app with the message filled in, addressed to `contact.email`. Until that is set, the button is disabled and the form says so. |
+| `/[lang]/services` | **Services We Offer**: every work, grouped by category (Web / Apps / AI / Systems), with a sticky bar to jump between categories. The old `/works` addresses redirect here. |
+| `/[lang]/contact` | Three icons only: **Email**, **Chatwork** and **LINE**. Each opens its own window. Email holds a form that is sent to your inbox by the server (see *Contact* below); Chatwork and LINE open your account there. |
 
-`/about`, `/works` and `/contact` without a language redirect like `/`.
+`/about`, `/services` and `/contact` without a language redirect like `/`.
 
 ### Your content: `src/content/site.ts`
 
@@ -29,9 +29,32 @@ Everything personal lives in one file, and every placeholder is in `[square brac
 - `stack`: the tech stack groups. The Frontend group lists what this site itself is built with; fill the others with technologies you have really used.
 - `works`: one entry per project: `category`, `title`, `summary` (ja/en), `year`, `tech`, and optionally `url` (adds a "Visit" link) and `image` (a 16:10 image in `/public`; without it a drawn cover is used). `featured: true` puts it on the top page (the first 8).
 - `timeline`: one entry per year from 2017 to today: headline, overview and key points.
-- `contact`: `email` (the form's destination), reply time, and links (GitHub, X, LinkedIn; only those with an `href` appear).
+- `contact`: `chatworkId`, `lineUrl` and optionally `lineQr` (an image in `/public`). While one is empty, its window suggests email instead. Your email address is **not** kept here: see *Contact*.
 
 Page copy (headings, leads, form labels) is in `src/content/dictionary.ts`.
+
+## Contact: how the email form sends
+
+The Email window posts to `/api/contact` (`src/app/api/contact/route.ts`), which sends the message with
+[Resend](https://resend.com). The destination address lives only in a server environment variable, so it
+never appears on the page or in the browser's code. The visitor's address is set as *Reply-To*, so you
+can answer with your mail app's Reply button.
+
+1. Create a free Resend account **with the address that should receive the messages**.
+2. Resend › API Keys › *Create API Key* (sending access).
+3. Set the variables from `.env.example` in your host's settings (Vercel › Project › Settings ›
+   Environment Variables) and redeploy. For local testing, copy `.env.example` to `.env.local`.
+
+| Variable | |
+|---|---|
+| `RESEND_API_KEY` | required |
+| `CONTACT_TO_EMAIL` | required: where messages go |
+| `CONTACT_FROM_EMAIL` | optional. Empty = Resend's test sender `onboarding@resend.dev`, which only delivers to the Resend account's own address. Verify a domain in Resend to send from your own address. |
+
+Without the two required variables the form says that email sending isn't set up yet, and sends
+nothing. The route accepts posts only from the site's own pages, checks every field, ignores bots that
+fill a hidden field, and allows 5 messages per visitor in 10 minutes. The site needs a Node server for
+this (Vercel or `npm start`); a static export would not run it.
 
 ## How the opening works
 
@@ -60,7 +83,7 @@ into the first scene as they fall. Scrolling is held until then. A link straight
 
 The seed's eruption, the burst and the wordmark play on their own clocks once scrolling reaches them, so they always run at full speed; scrolling back rewinds them.
 
-**The hold after the wordmark.** Until the wordmark has been written and has stood for 3 seconds (`HOLD_MS` in `SunriseIntro.tsx`), the sections after the intro are not rendered (`html[data-intro-hold]`), so no wheel, touch, key or scrollbar can reach them. A line at the bottom centre fills during those 3 seconds. Clicking "View works" or "Contact" lifts the hold at once (a deliberate choice), and a visitor arriving by a link to a later section (`/ja#works`) is never held. Scrolling back up past the first view and down again writes the wordmark again, and holds again.
+**The hold after the wordmark.** Until the wordmark has been written and has stood for 3 seconds (`HOLD_MS` in `SunriseIntro.tsx`), the sections after the intro are not rendered (`html[data-intro-hold]`), so no wheel, touch, key or scrollbar can reach them. A line at the bottom centre fills during those 3 seconds. Clicking "View services" or "Contact" lifts the hold at once (a deliberate choice), and a visitor arriving by a link to a later section (`/ja#works`) is never held. Scrolling back up past the first view and down again writes the wordmark again, and holds again.
 
 The scene is a real-time 3D world made with [three.js](https://threejs.org/) (`three` 0.188). It is deliberately fantastical rather than photographic.
 

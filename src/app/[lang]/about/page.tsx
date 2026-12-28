@@ -98,8 +98,8 @@ export default async function About({ params }: PageProps<"/[lang]/about">) {
         </section>
 
         <section className="page-section page-next" data-reveal>
-          <Link href={`/${lang}/works`} className="next-link">
-            <span className="font-mono text-[10.5px] uppercase tracking-[0.24em] text-petal/85">Next — Works</span>
+          <Link href={`/${lang}/services`} className="next-link">
+            <span className="font-mono text-[10.5px] uppercase tracking-[0.24em] text-petal/85">Next — Services We Offer</span>
             <span className="gold-ink font-display text-[clamp(40px,7vw,96px)] font-extrabold leading-none">{home.works.kicker[lang]} →</span>
           </Link>
         </section>

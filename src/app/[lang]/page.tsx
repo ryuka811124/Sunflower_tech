@@ -60,7 +60,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
               <ul className="mt-7 flex flex-wrap gap-2">
                 {categories.map((c) => (
                   <li key={c.id}>
-                    <Link href={`/${lang}/works#cat-${c.id}`} className="chip">
+                    <Link href={`/${lang}/services#cat-${c.id}`} className="chip">
                       {c.label[lang]}
                       <span className="font-mono text-[10px] text-petal/80">{works.filter((w) => w.category === c.id).length}</span>
                     </Link>
@@ -77,7 +77,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
             ))}
           </ul>
           <div className="mt-14 flex justify-center" data-reveal>
-            <Link href={`/${lang}/works`} className="btn-gold btn-lg">
+            <Link href={`/${lang}/services`} className="btn-gold btn-lg">
               {home.works.more[lang]} <span aria-hidden>→</span>
             </Link>
           </div>

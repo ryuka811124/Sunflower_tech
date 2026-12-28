@@ -23,8 +23,19 @@ function preferredLocale(request: NextRequest): Locale {
   return header ? "en" : defaultLocale;
 }
 
+/** The Works page is now "Services We Offer" at /services; old links still arrive. */
+const MOVED = /^(\/(?:ja|en))?\/works(?=\/|$)/;
+
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+
+  if (MOVED.test(pathname)) {
+    const url = request.nextUrl.clone();
+    const lang = pathname.match(MOVED)![1] ?? `/${preferredLocale(request)}`;
+    url.pathname = pathname.replace(MOVED, `${lang}/services`);
+    return NextResponse.redirect(url, 308);
+  }
+
   const current = locales.find((l) => pathname === `/${l}` || pathname.startsWith(`/${l}/`));
 
   // The language switch stores an explicit choice in the cookie (client side);

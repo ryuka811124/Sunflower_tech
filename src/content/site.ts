@@ -218,17 +218,17 @@ const placeholderYear = (year: number): Year => ({
 export const START_YEAR = 2017;
 export const timeline: Year[] = Array.from({ length: 2026 - START_YEAR + 1 }, (_, i) => placeholderYear(START_YEAR + i));
 
-/* ───────────── contact ───────────── */
+/* ───────────── contact ─────────────
+   The Contact page offers three ways in: Email, Chatwork and LINE.
+   The email address is NOT kept here (this file reaches the browser): the
+   server reads it from the CONTACT_TO_EMAIL environment variable and sends
+   form messages there through Resend. See README › Contact. */
 
 export const contact = {
-  /** The address the contact form writes to. Until it is set, the form explains that it isn't ready. */
-  email: "ryuka811124@gmail.com",
-  /** How soon you usually reply. */
-  response: ph("返信までの目安（例：2営業日以内）", "Usual reply time"),
-  /** Links shown on the Contact page; only entries with an href appear. */
-  links: [
-    { label: "GitHub", href: "" },
-    { label: "X", href: "" },
-    { label: "LinkedIn", href: "" },
-  ],
+  /** Your Chatwork ID (Chatwork › Settings › Chatwork ID). The button opens https://www.chatwork.com/<id>. Empty = not offered yet. */
+  chatworkId: "",
+  /** Your LINE link: an official account's https://lin.ee/… link, or a https://line.me/ti/p/… friend link. Empty = not offered yet. */
+  lineUrl: "",
+  /** Optional LINE QR code image in /public, e.g. "/contact/line-qr.png" (from LINE › Add friends › QR code). Shown for computer visitors. */
+  lineQr: "",
 };

@@ -8,13 +8,13 @@ import { home, isLocale, worksPage, type Locale } from "@/content/dictionary";
 import { categories, works } from "@/content/site";
 import { pageMetadata } from "../meta";
 
-export async function generateMetadata({ params }: PageProps<"/[lang]/works">) {
+export async function generateMetadata({ params }: PageProps<"/[lang]/services">) {
   const { lang } = await params;
   if (!isLocale(lang)) return {};
-  return pageMetadata(lang, "/works", worksPage.title, worksPage.lead);
+  return pageMetadata(lang, "/services", worksPage.title, worksPage.lead);
 }
 
-export default async function Works({ params }: PageProps<"/[lang]/works">) {
+export default async function Services({ params }: PageProps<"/[lang]/services">) {
   const { lang: raw } = await params;
   if (!isLocale(raw)) notFound();
   const lang: Locale = raw;
@@ -23,7 +23,7 @@ export default async function Works({ params }: PageProps<"/[lang]/works">) {
 
   return (
     <>
-      <SiteHeader lang={lang} path="/works" />
+      <SiteHeader lang={lang} path="/services" />
       <main className="site-page">
         <PageHero lang={lang} title={worksPage.title} lead={worksPage.lead}>
           <p className="relative mt-10 font-mono text-[11px] uppercase tracking-[0.2em] text-cream/55" data-reveal style={{ ["--d" as string]: 4 }}>
@@ -84,7 +84,7 @@ export default async function Works({ params }: PageProps<"/[lang]/works">) {
           </Link>
         </section>
       </main>
-      <SiteFooter lang={lang} path="/works" />
+      <SiteFooter lang={lang} path="/services" />
     </>
   );
 }

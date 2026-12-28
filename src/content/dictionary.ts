@@ -90,7 +90,7 @@ export const hero = {
     ja: "Web・アプリ・AI・システム設計。アイデアの種を、実際に使われるプロダクトへと咲かせます。",
     en: "Web, apps, AI and systems architecture: growing the seeds of ideas into products people actually use.",
   } as T,
-  ctaWorks: { ja: "作品を見る", en: "View works" } as T,
+  ctaWorks: { ja: "サービスを見る", en: "View services" } as T,
   ctaContact: { ja: "相談する", en: "Start a project" } as T,
   hint: {
     ja: "カーソルを動かしてみてください。ひまわりがあなたの方を向きます。",
@@ -113,7 +113,7 @@ export const ui = {
   loading: { ja: "読み込み中", en: "Loading" } as T,
   loadingNote: { ja: "夜明けの支度をしています", en: "Preparing the dawn" } as T,
   nav: {
-    works: { ja: "作品", en: "Works" } as T,
+    services: { ja: "提供サービス", en: "Services We Offer" } as T,
     about: { ja: "私について", en: "About" } as T,
     contact: { ja: "お問い合わせ", en: "Contact" } as T,
   },
@@ -127,7 +127,7 @@ export const ui = {
 /** Navigation for the subpages, in order. */
 export const navItems = [
   { href: "/about", label: ui.nav.about },
-  { href: "/works", label: ui.nav.works },
+  { href: "/services", label: ui.nav.services },
   { href: "/contact", label: ui.nav.contact },
 ] as const;
 
@@ -144,7 +144,7 @@ export const home = {
     link: { ja: "経歴と技術を詳しく見る", en: "More about me and my stack" } as T,
   },
   works: {
-    kicker: { ja: "実績", en: "Works" } as T,
+    kicker: { ja: "提供サービス", en: "Services We Offer" } as T,
     title: { ja: "種から、\n花へ。", en: "From seed\nto bloom." } as T,
     lead: { ja: "カテゴリー別に、代表的な実績を紹介します。", en: "A selection of representative projects, by category." } as T,
     more: { ja: "すべての実績を見る", en: "View more" } as T,
@@ -181,7 +181,7 @@ export const aboutPage = {
 };
 
 export const worksPage = {
-  title: { ja: "実績", en: "Works" } as T,
+  title: { ja: "提供サービス", en: "Services We Offer" } as T,
   lead: {
     ja: "これまでの実績を、カテゴリー別にすべて掲載しています。",
     en: "Every project so far, listed by category.",
@@ -195,57 +195,86 @@ export const worksPage = {
 export const contactPage = {
   title: { ja: "お問い合わせ", en: "Contact" } as T,
   lead: {
-    ja: "ご相談、お見積り、ちょっとした質問まで。内容を確認のうえ、ご返信します。",
-    en: "Projects, estimates or a quick question: I'll read it and reply.",
+    ja: "メール・Chatwork・LINE、ご都合のよい方法でお気軽にご連絡ください。",
+    en: "Email, Chatwork or LINE: reach us whichever way suits you best.",
   } as T,
-  replyLabel: { ja: "返信の目安", en: "Usual reply" } as T,
-  emailLabel: { ja: "メール", en: "Email" } as T,
-  elsewhere: { ja: "その他のリンク", en: "Elsewhere" } as T,
+  choose: { ja: "連絡方法を選ぶ", en: "Choose how to reach us" } as T,
+  channels: {
+    email: {
+      label: { ja: "メール", en: "Email" } as T,
+      hint: { ja: "フォームから送信", en: "Write to us here" } as T,
+      title: { ja: "メールでお問い合わせ", en: "Send us a message" } as T,
+      intro: {
+        ja: "ご入力いただいた内容は、そのまま担当者のメールに届きます。ご返信は入力されたメールアドレスへお送りします。",
+        en: "Your message comes straight to our inbox, and we reply to the email address you give.",
+      } as T,
+    },
+    chatwork: {
+      label: { ja: "Chatwork", en: "Chatwork" } as T,
+      hint: { ja: "コンタクト申請", en: "Add us as a contact" } as T,
+      title: { ja: "Chatwork でつながる", en: "Connect on Chatwork" } as T,
+      intro: {
+        ja: "Chatwork でコンタクト申請をお送りください。承認後、チャットでやり取りできます。",
+        en: "Send us a contact request on Chatwork. Once it's accepted, we can talk in chat.",
+      } as T,
+      idLabel: { ja: "Chatwork ID", en: "Chatwork ID" } as T,
+      open: { ja: "Chatwork で開く", en: "Open in Chatwork" } as T,
+    },
+    line: {
+      label: { ja: "LINE", en: "LINE" } as T,
+      hint: { ja: "友だち追加", en: "Add us as a friend" } as T,
+      title: { ja: "LINE でつながる", en: "Connect on LINE" } as T,
+      intro: {
+        ja: "友だち追加のうえ、メッセージをお送りください。",
+        en: "Add us as a friend on LINE, then send us a message.",
+      } as T,
+      qr: { ja: "スマートフォンの LINE で読み取ってください", en: "Scan with LINE on your phone" } as T,
+      open: { ja: "LINE で友だち追加", en: "Add friend on LINE" } as T,
+    },
+    notYet: {
+      ja: "こちらの連絡方法は現在準備中です。お手数ですが、メールからご連絡ください。",
+      en: "This option isn't available yet. Please write to us by email instead.",
+    } as T,
+    useEmail: { ja: "メールで連絡する", en: "Write by email" } as T,
+  },
   form: {
     name: { ja: "お名前", en: "Name" } as T,
     email: { ja: "メールアドレス", en: "Email" } as T,
     company: { ja: "会社名・団体名", en: "Company" } as T,
-    type: { ja: "ご相談の種類", en: "Type of project" } as T,
-    types: [
-      { ja: "Webサイト", en: "Website" },
-      { ja: "アプリ", en: "App" },
-      { ja: "AI活用", en: "AI" },
-      { ja: "システム設計", en: "Systems" },
-      { ja: "その他", en: "Other" },
-    ] as T[],
-    timing: { ja: "ご希望の時期", en: "Timeline" } as T,
     message: { ja: "ご相談内容", en: "Message" } as T,
     optional: { ja: "任意", en: "optional" } as T,
     required: { ja: "必須", en: "required" } as T,
     placeholderMessage: {
-      ja: "やりたいこと、現在の課題、参考サイトなど、わかる範囲でご記入ください。",
-      en: "What you'd like to make, the problem you're facing, sites you like: whatever you know so far.",
+      ja: "やりたいこと、現在の課題、ご希望の時期など、わかる範囲でご記入ください。",
+      en: "What you'd like to make, the problem you're facing, your timeline: whatever you know so far.",
     } as T,
-    submit: { ja: "メールで送信する", en: "Send by email" } as T,
-    how: {
-      ja: "送信すると、入力内容を記入したメールがお使いのメールアプリで開きます。そのまま送信してください。",
-      en: "Sending opens your email app with your message filled in. Just press send there.",
+    submit: { ja: "送信する", en: "Send message" } as T,
+    sending: { ja: "送信中…", en: "Sending…" } as T,
+    sentTitle: { ja: "送信しました", en: "Message sent" } as T,
+    sent: {
+      ja: "お問い合わせありがとうございます。内容を確認のうえ、ご入力のメールアドレスへご返信します。",
+      en: "Thank you for getting in touch. We'll read your message and reply to the address you gave.",
     } as T,
-    opened: {
-      ja: "メールアプリを開きました。開かない場合は、下のアドレスへ直接お送りください。",
-      en: "Your email app should now be open. If it isn't, write to the address below directly.",
-    } as T,
-    notReady: {
-      ja: "[送信先メールアドレスが未設定です：src/content/site.ts の contact.email を設定してください]",
-      en: "[The destination address is not set yet: set contact.email in src/content/site.ts]",
-    } as T,
+    again: { ja: "別の内容を送る", en: "Send another" } as T,
     errors: {
       name: { ja: "お名前を入力してください。", en: "Please enter your name." } as T,
       email: { ja: "メールアドレスを正しく入力してください。", en: "Please enter a valid email address." } as T,
       message: { ja: "ご相談内容を入力してください。", en: "Please write a message." } as T,
+      company: { ja: "会社名が長すぎます。", en: "The company name is too long." } as T,
+      tooLong: { ja: "文字数が多すぎます（5,000 文字まで）。", en: "That's too long (5,000 characters at most)." } as T,
+      rate: {
+        ja: "短い時間に何度も送信されています。しばらく待ってからお試しください。",
+        en: "Too many messages in a short time. Please wait a few minutes and try again.",
+      } as T,
+      unavailable: {
+        ja: "ただいまメール送信を準備中です。お手数ですが、時間をおいてお試しください。",
+        en: "Email sending isn't set up yet. Please try again later.",
+      } as T,
+      failed: {
+        ja: "送信できませんでした。通信環境をご確認のうえ、もう一度お試しください。",
+        en: "Your message couldn't be sent. Please check your connection and try again.",
+      } as T,
     },
-    subject: { ja: "お問い合わせ", en: "Enquiry" } as T,
   },
-  processKicker: { ja: "進め方", en: "How it goes" } as T,
-  process: [
-    { title: { ja: "ご相談", en: "Talk" }, body: { ja: "やりたいことや課題を伺います。", en: "We talk through what you want to make and why." } },
-    { title: { ja: "ご提案・お見積り", en: "Proposal" }, body: { ja: "進め方と費用、期間をご提案します。", en: "I propose an approach, a cost and a timeline." } },
-    { title: { ja: "設計・制作", en: "Design & build" }, body: { ja: "確認を重ねながら形にします。", en: "We shape it together, step by step." } },
-    { title: { ja: "公開", en: "Launch" }, body: { ja: "公開まで一緒に進めます。", en: "We take it all the way to launch." } },
-  ] as { title: T; body: T }[],
+  close: { ja: "閉じる", en: "Close" } as T,
 };
