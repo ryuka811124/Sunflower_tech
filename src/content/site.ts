@@ -126,10 +126,6 @@ export interface Work {
     src: string;
     /** Still frame shown before playback. */
     poster: string;
-    /** Running time, e.g. "8:21". */
-    length: string;
-    /** One line on what the video shows. */
-    caption: T;
   };
 }
 
@@ -149,8 +145,8 @@ const hinata: Work = {
   category: "system",
   title: { ja: "ひなた — 顧客・予約・会計 統合管理システム", en: "Hinata — Customer, Reservation & Finance Management" },
   summary: {
-    ja: "予約制のお店のための統合管理システムを、ゼロから開発しました。二重予約を防ぐ予約カレンダー、完了した施術からの請求書の自動作成、入金・経費・月次レポートまでを、ひとつのデータでつなげて管理します。単体・コンポーネント・E2E テストですべての機能を確認しています。",
-    en: "An integrated management system for appointment-based businesses, built from scratch: a booking calendar that refuses double bookings, invoices drafted from completed work, and payments, expenses and monthly reports, all on one connected record. Every feature is covered by unit, component and end-to-end tests.",
+    ja: "予約制のお店（サロン・スタジオ・教室など）のための、顧客・予約・会計の統合管理システムです。顧客・予約・請求・入金をひとつのデータでつなぎ、予約カレンダーは同じスタッフや同じ顧客の二重予約を防いで空き時間を提案します。完了した予約からは請求書を自動で作成し、入金・未収金・経費を管理して、月別の売上・利益・サービス別売上をレポートで確認できます。日本語と英語に対応しています。",
+    en: "An integrated customer, reservation and finance system for appointment-based businesses such as salons, studios and lessons. Customers, bookings, invoices and payments share one connected record: the booking calendar refuses double bookings for the same staff member or customer and suggests free times, completed bookings draft their invoices automatically, and payments, receivables, expenses and monthly reports of revenue, profit and sales by service are managed in one place. Available in Japanese and English.",
   },
   year: "2026",
   tech: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Zod", "Vitest", "Playwright", "GitHub Actions"],
@@ -158,11 +154,6 @@ const hinata: Work = {
   video: {
     src: "/works/hinata-video.mp4",
     poster: "/works/hinata-poster.jpg",
-    length: "8:20",
-    caption: {
-      ja: "開発の流れを動画で：VS Code でのコード作成、テストとビルドの実行、Web 上での動作確認まで。",
-      en: "The whole build on video: writing the code in VS Code, running the tests and build, then the system working on the web.",
-    },
   },
 };
 
@@ -172,8 +163,8 @@ const sakiyomi: Work = {
   category: "system",
   title: { ja: "先読み — 売上実績・経営分析システム", en: "Sakiyomi — Sales Performance & Business Analytics" },
   summary: {
-    ja: "売上データを REST API から取り込み、PostgreSQL と dbt で集計し、経営ダッシュボードで見せる分析システムです。目標管理、商品・担当者・地域別の分析、前月・前年比較、KPI 監視に加え、過去の売上・季節性・商品ごとの実績から将来の売上を自動で予測します（予測モデルはバックテストで商品ごとに選択）。データは架空の卸売会社の合成データです。",
-    en: "An analytics system that pulls sales from a REST API, models it in PostgreSQL with dbt and shows it on management dashboards: targets, product, employee and regional performance, month and year comparisons, KPIs, and automated forecasts built from historical sales, seasonality and product performance, with the model for each product chosen by backtest. The data is synthetic, for a fictional wholesaler.",
+    ja: "売上データを REST API から取り込み、PostgreSQL と dbt で集計して経営ダッシュボードに表示する売上分析システムです。目標管理、商品・担当者・地域別の分析、前月・前年比較、KPI 監視を備え、過去の売上・季節性・商品ごとの実績から将来の売上を自動で予測します（予測モデルは商品ごとにバックテストで選択）。データの取り込みから予測までは、毎晩スケジュールで自動実行されます。",
+    en: "A sales analytics system that pulls sales data from a REST API, models it in PostgreSQL with dbt and presents it on management dashboards: target management, product, employee and regional performance, month and year comparisons and KPI monitoring, plus automated forecasts built from historical sales, seasonality and product performance, with the model for each product chosen by backtest. The whole chain, from extraction to forecast, runs on a nightly schedule.",
   },
   year: "2026",
   tech: ["Python", "PostgreSQL", "dbt", "FastAPI", "pandas", "statsmodels", "APScheduler", "Next.js", "TypeScript", "pytest", "Playwright"],
@@ -181,11 +172,6 @@ const sakiyomi: Work = {
   video: {
     src: "/works/sakiyomi-video.mp4",
     poster: "/works/sakiyomi-poster.jpg",
-    length: "15:35",
-    caption: {
-      ja: "開発の流れを動画で：VS Code でのコード作成、データパイプラインとテストの実行、localhost で全画面の説明まで。",
-      en: "The whole build on video: writing the code in VS Code, running the data pipeline and tests, then every screen explained on localhost.",
-    },
   },
 };
 
@@ -195,8 +181,8 @@ const kura: Work = {
   category: "system",
   title: { ja: "蔵 — 在庫・入出庫管理システム（kintone + Excel VBA）", en: "Kura — Inventory & Stock Management (kintone + Excel VBA)" },
   summary: {
-    ja: "Excel の手入力で在庫を管理していた会社向けに、原材料・製品・事務用品の在庫管理を組み立てました。kintone の 4 アプリ（品目・仕入先・入出庫・補充依頼のワークフロー）、日本語の在庫ポータル、出庫履歴・リードタイム・安全在庫から発注数を計算する補充提案、kintone のデータを集計する Excel VBA（在庫残高・棚卸表・差異分析・月次レポート）で構成しています。データは架空の会社のものです。kintone は REST API のローカル代替サーバーで動かしており、実際の kintone 環境ではまだ試していません。VBA は LibreOffice Calc で実行しています。",
-    en: "Stock management for a company that kept raw materials, products and supplies in hand-typed Excel: four kintone apps (items, suppliers, stock movements and a replenishment-request workflow), a Japanese stock portal, replenishment suggestions calculated from usage, lead times and safety stock, and Excel VBA that turns the kintone data into balances, count sheets, discrepancy checks and monthly reports. The company and data are fictional. kintone runs on a local stand-in for its REST API and has not yet been tried on a real kintone domain; the VBA was run in LibreOffice Calc.",
+    ja: "原材料・製品・事務用品の在庫を管理するシステムです。kintone の 4 アプリ（品目マスタ・仕入先マスタ・入出庫・補充依頼ワークフロー）で入出庫を記録し、日本語の在庫ポータルで現在庫、在庫アラート、入出庫履歴、棚卸と在庫調整を管理します。出庫実績・リードタイム・安全在庫から発注数を計算する補充提案と、kintone のデータから在庫残高・棚卸表・差異分析・月次レポートを作る Excel VBA を備えています。",
+    en: "A stock management system for raw materials, products and office supplies. Four kintone apps (items, suppliers, stock movements and a replenishment-request workflow) record every movement, and a Japanese stock portal tracks current stock, low-stock alerts, movement history, stock counts and adjustments. Replenishment suggestions calculate order quantities from usage, lead times and safety stock, and Excel VBA turns the kintone data into stock balances, count sheets, discrepancy checks and monthly reports.",
   },
   year: "2026",
   tech: ["kintone REST API", "kintone JavaScript", "Next.js", "React", "TypeScript", "Tailwind CSS", "Node.js", "Excel VBA", "Vitest", "Playwright"],
@@ -204,11 +190,6 @@ const kura: Work = {
   video: {
     src: "/works/kura-video.mp4",
     poster: "/works/kura-poster.jpg",
-    length: "19:59",
-    caption: {
-      ja: "開発の流れを動画で：VS Code でのコード作成、kintone アプリの設定とテスト、日本語ポータルの全画面、Excel VBA での集計と kintone への取り込みまで。",
-      en: "The whole build on video: writing the code in VS Code, setting up and testing the kintone apps, every screen of the Japanese portal, then the Excel VBA reports and the import back into kintone.",
-    },
   },
 };
 
