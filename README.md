@@ -1,6 +1,6 @@
 # Sunflower_tech
 
-Bilingual (日本語 / English) portfolio. Step 1: the scroll-driven opening and the first view (FV).
+Bilingual (日本語 / English) portfolio: a landing page that opens with a scroll-driven sunrise intro, plus About, Works and Contact pages.
 
 ## Run
 
@@ -9,6 +9,29 @@ npm install
 npm run dev        # http://localhost:3000  → redirects to /ja or /en
 npm run build && npm start
 ```
+
+## Site structure
+
+| Page | What it has |
+|---|---|
+| `/ja`, `/en` (top) | The intro and first view, then a landing page: **01 Tech stack** (links to About › Tech stack), **02 Works** (the first 8 featured works, category links and "View more" → Works), **03 Contact** (→ Contact). A header slides in once the visitor is past the intro. |
+| `/[lang]/about` | Profile, how I work (the intro's four steps), the tech stack (`#stack`), and the journey 2017 → today: as you scroll, a large year rolls to the year in the middle of the screen, with its headline and a progress line (on phones, a band under the header). |
+| `/[lang]/works` | Every work, grouped by category (Web / Apps / AI / Systems), with a sticky bar to jump between categories. |
+| `/[lang]/contact` | A contact form, the steps of working together, reply time and links. The form has no server: it opens the visitor's email app with the message filled in, addressed to `contact.email`. Until that is set, the button is disabled and the form says so. |
+
+`/about`, `/works` and `/contact` without a language redirect like `/`.
+
+### Your content: `src/content/site.ts`
+
+Everything personal lives in one file, and every placeholder is in `[square brackets]`:
+
+- `profile`: name, introduction, short facts.
+- `stack`: the tech stack groups. The Frontend group lists what this site itself is built with; fill the others with technologies you have really used.
+- `works`: one entry per project: `category`, `title`, `summary` (ja/en), `year`, `tech`, and optionally `url` (adds a "Visit" link) and `image` (a 16:10 image in `/public`; without it a drawn cover is used). `featured: true` puts it on the top page (the first 8).
+- `timeline`: one entry per year from 2017 to today: headline, overview and key points.
+- `contact`: `email` (the form's destination), reply time, and links (GitHub, X, LinkedIn; only those with an `href` appear).
+
+Page copy (headings, leads, form labels) is in `src/content/dictionary.ts`.
 
 ## How the opening works
 
@@ -56,6 +79,7 @@ The scene is a real-time 3D world made with [three.js](https://threejs.org/) (`t
   - `fx.ts`: floating light: drifting sparks and bokeh that part around the cursor, and a golden vortex round the flower.
   - `post.ts`: light shafts (from the seed, the bud or the sun), anamorphic streaks, bloom, and the final grade with the flash and the shockwave distortion.
   - `textures.ts`: petal, leaf and seed textures, drawn in code (no image files).
+- `src/components/site/`: the header, footer, page hero, work cards and drawn covers, tech stack grid, the About year scroll (`YearScroll.tsx`) and the contact form.
 - `src/components/intro/Loader.tsx` + `loader.ts`: the loading screen (markup in the server HTML, so it shows from the first paint; the progress, the flower and the petal cascade).
 - `src/components/intro/petalWriter.ts`: the wordmark written in petals (a 2D canvas over the first view): it samples each letter's shape from the real font at its place on screen, flies petals from the flower into it, and draws the scent (glow, wisps, pollen).
 - `src/components/intro/SunriseIntro.tsx`: the stage, HUD and first view, plus the animation loop. It writes styles straight to the DOM; React does not re-render while scrolling.
@@ -93,12 +117,12 @@ URL options for testing:
 
 ## Next steps
 
-The Works / About / Contact sections are placeholders marked "準備中 / In preparation".
+Replace the placeholders in `src/content/site.ts` with real content, and set `contact.email`.
 
 ## Git (you run these yourself)
 
 ```bash
 git add -A
-git commit -m "Sunflower_tech: broad sunflower petals, wordmark written in petals with scent, 3 s hold before the next section"
+git commit -m "Sunflower_tech: landing page (tech stack, works, contact) and the About, Works and Contact pages"
 git push
 ```

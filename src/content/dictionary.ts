@@ -118,11 +118,133 @@ export const ui = {
     contact: { ja: "お問い合わせ", en: "Contact" } as T,
   },
   switchTo: { ja: "English", en: "日本語" } as T,
-  inPreparation: { ja: "準備中 — 次のステップで制作します", en: "In preparation — coming in the next step" } as T,
+  menu: { ja: "メニュー", en: "Menu" } as T,
+  close: { ja: "閉じる", en: "Close" } as T,
+  home: { ja: "ホーム", en: "Home" } as T,
+  backToTop: { ja: "ページの先頭へ", en: "Back to top" } as T,
 };
 
-export const sections = [
-  { id: "works", title: ui.nav.works },
-  { id: "about", title: ui.nav.about },
-  { id: "contact", title: ui.nav.contact },
-];
+/** Navigation for the subpages, in order. */
+export const navItems = [
+  { href: "/about", label: ui.nav.about },
+  { href: "/works", label: ui.nav.works },
+  { href: "/contact", label: ui.nav.contact },
+] as const;
+
+/* ───────────── page copy ───────────── */
+
+export const home = {
+  stack: {
+    kicker: { ja: "技術スタック", en: "Tech stack" } as T,
+    title: { ja: "確かな技術で、\n咲かせる。", en: "The right tools,\nwell chosen." } as T,
+    lead: {
+      ja: "Web・アプリ・AI・システム設計まで。目的に合わせて技術を選び、組み合わせます。",
+      en: "From the web to apps, AI and systems architecture: choosing and combining the right technology for each goal.",
+    } as T,
+    link: { ja: "経歴と技術を詳しく見る", en: "More about me and my stack" } as T,
+  },
+  works: {
+    kicker: { ja: "実績", en: "Works" } as T,
+    title: { ja: "種から、\n花へ。", en: "From seed\nto bloom." } as T,
+    lead: { ja: "カテゴリー別に、代表的な実績を紹介します。", en: "A selection of representative projects, by category." } as T,
+    more: { ja: "すべての実績を見る", en: "View more" } as T,
+  },
+  contact: {
+    kicker: { ja: "お問い合わせ", en: "Contact" } as T,
+    title: { ja: "一緒に、\n咲かせましょう。", en: "Let's make it\nbloom together." } as T,
+    lead: {
+      ja: "まだ形になっていないアイデアでも構いません。まずはお気軽にご相談ください。",
+      en: "An idea that hasn't taken shape yet is welcome too. Start with a conversation.",
+    } as T,
+    button: { ja: "お問い合わせへ", en: "Get in touch" } as T,
+  },
+};
+
+export const aboutPage = {
+  title: { ja: "私について", en: "About" } as T,
+  lead: {
+    ja: "一粒の種から、ここまで。考え方と技術、そして 2017 年からの歩みです。",
+    en: "From a single seed to today: how I work, what I work with, and the journey since 2017.",
+  } as T,
+  profileKicker: { ja: "プロフィール", en: "Profile" } as T,
+  approachKicker: { ja: "考え方", en: "How I work" } as T,
+  approachTitle: { ja: "ひまわりのように、\n光のほうへ。", en: "Like a sunflower,\ntoward the light." } as T,
+  stackKicker: { ja: "技術スタック", en: "Tech stack" } as T,
+  stackTitle: { ja: "使っている技術", en: "What I work with" } as T,
+  timelineKicker: { ja: "歩み", en: "Journey" } as T,
+  timelineTitle: { ja: "2017 — 現在", en: "2017 — today" } as T,
+  timelineLead: {
+    ja: "スクロールすると、年ごとの取り組みと実績をたどれます。",
+    en: "Scroll to follow the work and milestones, year by year.",
+  } as T,
+  now: { ja: "現在", en: "Today" } as T,
+};
+
+export const worksPage = {
+  title: { ja: "実績", en: "Works" } as T,
+  lead: {
+    ja: "これまでの実績を、カテゴリー別にすべて掲載しています。",
+    en: "Every project so far, listed by category.",
+  } as T,
+  count: { ja: "件", en: "projects" } as T,
+  visit: { ja: "サイトを見る", en: "Visit" } as T,
+  jump: { ja: "カテゴリー", en: "Categories" } as T,
+};
+
+export const contactPage = {
+  title: { ja: "お問い合わせ", en: "Contact" } as T,
+  lead: {
+    ja: "ご相談、お見積り、ちょっとした質問まで。内容を確認のうえ、ご返信します。",
+    en: "Projects, estimates or a quick question: I'll read it and reply.",
+  } as T,
+  replyLabel: { ja: "返信の目安", en: "Usual reply" } as T,
+  emailLabel: { ja: "メール", en: "Email" } as T,
+  elsewhere: { ja: "その他のリンク", en: "Elsewhere" } as T,
+  form: {
+    name: { ja: "お名前", en: "Name" } as T,
+    email: { ja: "メールアドレス", en: "Email" } as T,
+    company: { ja: "会社名・団体名", en: "Company" } as T,
+    type: { ja: "ご相談の種類", en: "Type of project" } as T,
+    types: [
+      { ja: "Webサイト", en: "Website" },
+      { ja: "アプリ", en: "App" },
+      { ja: "AI活用", en: "AI" },
+      { ja: "システム設計", en: "Systems" },
+      { ja: "その他", en: "Other" },
+    ] as T[],
+    timing: { ja: "ご希望の時期", en: "Timeline" } as T,
+    message: { ja: "ご相談内容", en: "Message" } as T,
+    optional: { ja: "任意", en: "optional" } as T,
+    required: { ja: "必須", en: "required" } as T,
+    placeholderMessage: {
+      ja: "やりたいこと、現在の課題、参考サイトなど、わかる範囲でご記入ください。",
+      en: "What you'd like to make, the problem you're facing, sites you like: whatever you know so far.",
+    } as T,
+    submit: { ja: "メールで送信する", en: "Send by email" } as T,
+    how: {
+      ja: "送信すると、入力内容を記入したメールがお使いのメールアプリで開きます。そのまま送信してください。",
+      en: "Sending opens your email app with your message filled in. Just press send there.",
+    } as T,
+    opened: {
+      ja: "メールアプリを開きました。開かない場合は、下のアドレスへ直接お送りください。",
+      en: "Your email app should now be open. If it isn't, write to the address below directly.",
+    } as T,
+    notReady: {
+      ja: "[送信先メールアドレスが未設定です：src/content/site.ts の contact.email を設定してください]",
+      en: "[The destination address is not set yet: set contact.email in src/content/site.ts]",
+    } as T,
+    errors: {
+      name: { ja: "お名前を入力してください。", en: "Please enter your name." } as T,
+      email: { ja: "メールアドレスを正しく入力してください。", en: "Please enter a valid email address." } as T,
+      message: { ja: "ご相談内容を入力してください。", en: "Please write a message." } as T,
+    },
+    subject: { ja: "お問い合わせ", en: "Enquiry" } as T,
+  },
+  processKicker: { ja: "進め方", en: "How it goes" } as T,
+  process: [
+    { title: { ja: "ご相談", en: "Talk" }, body: { ja: "やりたいことや課題を伺います。", en: "We talk through what you want to make and why." } },
+    { title: { ja: "ご提案・お見積り", en: "Proposal" }, body: { ja: "進め方と費用、期間をご提案します。", en: "I propose an approach, a cost and a timeline." } },
+    { title: { ja: "設計・制作", en: "Design & build" }, body: { ja: "確認を重ねながら形にします。", en: "We shape it together, step by step." } },
+    { title: { ja: "公開", en: "Launch" }, body: { ja: "公開まで一緒に進めます。", en: "We take it all the way to launch." } },
+  ] as { title: T; body: T }[],
+};

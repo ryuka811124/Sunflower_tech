@@ -1,0 +1,174 @@
+/**
+ * The portfolio's own content: profile, tech stack, works, the yearly
+ * timeline and contact details. Everything in [square brackets] is a
+ * placeholder to replace with real information. Nothing here should be
+ * invented: list only real projects, years and technologies.
+ */
+import type { Locale } from "./dictionary";
+
+type T = Record<Locale, string>;
+
+/** A placeholder, shown as-is (in brackets) until it is replaced. */
+const ph = (ja: string, en: string): T => ({ ja: `[${ja}]`, en: `[${en}]` });
+
+/* ───────────── profile ───────────── */
+
+export const profile = {
+  name: ph("お名前", "Your name"),
+  role: { ja: "Web・アプリ・AI・システム設計", en: "Web · Apps · AI · Systems architecture" } as T,
+  /** A few short paragraphs for the About page. */
+  intro: [
+    ph("自己紹介：どんな人で、何を大切にしているか（2〜3文）", "Introduction: who you are and what you care about (2–3 sentences)"),
+    ph("得意なこと・提供できる価値（2〜3文）", "What you do best and the value you bring (2–3 sentences)"),
+  ],
+  /** Short facts shown beside the introduction, e.g. base location, languages. Remove any you don't need. */
+  facts: [
+    { label: { ja: "拠点", en: "Based in" } as T, value: ph("拠点", "City, country") },
+    { label: { ja: "対応言語", en: "Languages" } as T, value: ph("対応言語", "Languages") },
+    { label: { ja: "活動開始", en: "Since" } as T, value: { ja: "2017", en: "2017" } as T },
+  ],
+};
+
+/* ───────────── tech stack ─────────────
+   The first group lists what this site itself is built with. Fill the other
+   groups with technologies you have really used in your work. */
+
+export interface StackGroup {
+  id: string;
+  label: T;
+  note: T;
+  items: string[];
+}
+
+export const stack: StackGroup[] = [
+  {
+    id: "frontend",
+    label: { ja: "フロントエンド", en: "Frontend" },
+    note: { ja: "このサイトもこの構成で作っています。", en: "This site is built with these." },
+    items: ["Next.js", "React", "TypeScript", "Tailwind CSS", "three.js / WebGL"],
+  },
+  {
+    id: "backend",
+    label: { ja: "バックエンド・CMS", en: "Backend & CMS" },
+    note: ph("ひとこと説明", "A short note"),
+    items: ["[Technology]", "[Technology]", "[Technology]"],
+  },
+  {
+    id: "apps",
+    label: { ja: "アプリ・ツール", en: "Apps & tools" },
+    note: ph("ひとこと説明", "A short note"),
+    items: ["[Technology]", "[Technology]", "[Technology]"],
+  },
+  {
+    id: "ai",
+    label: { ja: "AI", en: "AI" },
+    note: ph("ひとこと説明", "A short note"),
+    items: ["[Technology]", "[Technology]"],
+  },
+  {
+    id: "infra",
+    label: { ja: "インフラ・運用", en: "Infrastructure & ops" },
+    note: ph("ひとこと説明", "A short note"),
+    items: ["[Technology]", "[Technology]"],
+  },
+];
+
+/* ───────────── works ───────────── */
+
+export type CategoryId = "web" | "app" | "ai" | "system";
+
+export interface Category {
+  id: CategoryId;
+  label: T;
+  description: T;
+}
+
+export const categories: Category[] = [
+  {
+    id: "web",
+    label: { ja: "Web制作", en: "Web" },
+    description: { ja: "コーポレートサイト、LP、CMS の構築と改修。", en: "Corporate sites, landing pages, CMS builds and renewals." },
+  },
+  {
+    id: "app",
+    label: { ja: "アプリ開発", en: "Apps" },
+    description: { ja: "Web アプリ、デスクトップアプリ、ブラウザ拡張。", en: "Web apps, desktop apps and browser extensions." },
+  },
+  {
+    id: "ai",
+    label: { ja: "AI活用", en: "AI" },
+    description: { ja: "LLM を使った業務支援、分析、自動化。", en: "LLM-powered tools, analysis and automation." },
+  },
+  {
+    id: "system",
+    label: { ja: "システム設計", en: "Systems" },
+    description: { ja: "業務システム、API、インフラの設計と構築。", en: "Business systems, APIs and infrastructure, designed and built." },
+  },
+];
+
+export interface Work {
+  id: string;
+  category: CategoryId;
+  title: T;
+  summary: T;
+  /** e.g. "2024" */
+  year: string;
+  /** Technologies used, e.g. ["Next.js", "WordPress"] */
+  tech: string[];
+  /** Shown on the top page (the first eight featured works). */
+  featured?: boolean;
+  /** Optional link to the live project; a "Visit" link appears only when set. */
+  url?: string;
+  /** Optional image in /public, e.g. "/works/project.jpg" (16:10). Without it, a drawn cover is shown. */
+  image?: string;
+}
+
+const placeholderWork = (category: CategoryId, n: number, featured: boolean): Work => ({
+  id: `${category}-${n}`,
+  category,
+  title: ph("プロジェクト名", "Project name"),
+  summary: ph("何を、誰のために作り、どんな成果があったか（1〜2文）", "What it is, who it is for and what it achieved (1–2 sentences)"),
+  year: "[Year]",
+  tech: [],
+  featured,
+});
+
+/** Replace these with real projects. Keep about two featured per category for the top page. */
+export const works: Work[] = categories.flatMap((c) => [1, 2, 3, 4].map((n) => placeholderWork(c.id, n, n <= 2)));
+
+export const featuredWorks = (limit = 8) => works.filter((w) => w.featured).slice(0, limit);
+
+/* ───────────── timeline (About) ─────────────
+   One entry per year, from 2017 to the present. */
+
+export interface Year {
+  year: number;
+  title: T;
+  summary: T;
+  points: T[];
+}
+
+const placeholderYear = (year: number): Year => ({
+  year,
+  title: ph(`${year}年の見出し`, `Headline for ${year}`),
+  summary: ph("この年の概要：取り組んだこと、学んだこと（1〜2文）", "Overview: what you worked on and learned this year (1–2 sentences)"),
+  points: [ph("主な実績・経験", "Key achievement or experience"), ph("主な実績・経験", "Key achievement or experience")],
+});
+
+export const START_YEAR = 2017;
+export const timeline: Year[] = Array.from({ length: 2026 - START_YEAR + 1 }, (_, i) => placeholderYear(START_YEAR + i));
+
+/* ───────────── contact ───────────── */
+
+export const contact = {
+  /** The address the contact form writes to. Until it is set, the form explains that it isn't ready. */
+  email: "",
+  /** How soon you usually reply. */
+  response: ph("返信までの目安（例：2営業日以内）", "Usual reply time"),
+  /** Links shown on the Contact page; only entries with an href appear. */
+  links: [
+    { label: "GitHub", href: "" },
+    { label: "X", href: "" },
+    { label: "LinkedIn", href: "" },
+  ],
+};

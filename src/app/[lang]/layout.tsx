@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { Fraunces, Geist, Geist_Mono, Shippori_Mincho_B1, Zen_Kaku_Gothic_New } from "next/font/google";
+import { RevealObserver } from "@/components/site/RevealObserver";
 import { brand, hero, isLocale, locales } from "@/content/dictionary";
 import "../globals.css";
 
@@ -56,7 +57,10 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
       data-scroll-behavior="smooth"
       className={`${fraunces.variable} ${geist.variable} ${geistMono.variable} ${shippori.variable} ${zen.variable}`}
     >
-      <body className="min-h-dvh">{children}</body>
+      <body className="min-h-dvh">
+        {children}
+        <RevealObserver />
+      </body>
     </html>
   );
 }

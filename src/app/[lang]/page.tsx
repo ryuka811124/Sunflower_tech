@@ -1,7 +1,14 @@
-import { SunriseIntro } from "@/components/intro/SunriseIntro";
-import { Mark } from "@/components/Mark";
-import { brand, isLocale, sections, ui, type Locale } from "@/content/dictionary";
+import Link from "next/link";
 import { notFound } from "next/navigation";
+import { SunriseIntro } from "@/components/intro/SunriseIntro";
+import { SectionHead } from "@/components/site/SectionHead";
+import { SeedSpiral } from "@/components/site/SeedSpiral";
+import { SiteFooter } from "@/components/site/SiteFooter";
+import { SiteHeader } from "@/components/site/SiteHeader";
+import { StackGrid } from "@/components/site/StackGrid";
+import { WorkCard } from "@/components/site/WorkCard";
+import { home, isLocale, type Locale } from "@/content/dictionary";
+import { categories, featuredWorks, works } from "@/content/site";
 
 /* Without JavaScript the scroll story cannot play: show the first view on its own. */
 const NO_JS_CSS = `
@@ -17,50 +24,85 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
   const { lang: raw } = await params;
   if (!isLocale(raw)) notFound();
   const lang: Locale = raw;
-  const other: Locale = lang === "ja" ? "en" : "ja";
+  const featured = featuredWorks(8);
 
   return (
     <>
       <noscript>
         <style>{NO_JS_CSS}</style>
       </noscript>
+      <SiteHeader lang={lang} path="" home />
       <main>
         <SunriseIntro lang={lang} />
 
-        {sections.map((s, i) => (
-          <section key={s.id} id={s.id} data-after-intro className="border-t border-ink/10 bg-cream px-5 py-24 md:px-[6vw] md:py-32">
-            <div className="grid gap-6 md:grid-cols-[1fr_2fr] md:gap-12">
-              <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-ink-soft">
-                {String(i + 1).padStart(2, "0")} — {s.title.en}
-              </p>
-              <div>
-                <h2 className="font-display text-[40px] font-bold leading-tight tracking-[-0.02em] md:text-[64px]">
-                  {s.title[lang]}
-                </h2>
-                <p lang={other} className={`mt-1 text-[16px] text-ink-soft ${other === "en" ? "font-display-en italic" : "font-display-ja"}`}>
-                  {s.title[other]}
-                </p>
-                <p className="mt-8 inline-flex items-center gap-3 rounded-full border border-dashed border-ink/25 px-4 py-2 font-mono text-[11px] tracking-[0.12em] text-ink-soft">
-                  <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-petal" />
-                  {ui.inPreparation[lang]}
-                </p>
-              </div>
+        {/* 01 — the tech stack, leading on to the About page */}
+        <section id="stack" data-after-intro aria-labelledby="h-stack" className="home-section">
+          <div className="grid gap-10 lg:grid-cols-[1.1fr_1fr] lg:items-end">
+            <SectionHead lang={lang} no="01" kicker={home.stack.kicker} title={home.stack.title} id="h-stack" />
+            <div className="lg:pb-3" data-reveal style={{ ["--d" as string]: 3 }}>
+              <p className="max-w-md text-[15px] leading-[1.95] text-cream/70">{home.stack.lead[lang]}</p>
+              <Link href={`/${lang}/about#stack`} className="btn-line mt-8">
+                {home.stack.link[lang]} <span aria-hidden>→</span>
+              </Link>
             </div>
-          </section>
-        ))}
-      </main>
+          </div>
+          <div className="mt-14 md:mt-20">
+            <StackGrid lang={lang} />
+          </div>
+        </section>
 
-      <footer data-after-intro className="flex flex-col gap-4 bg-ink px-5 py-10 text-cream/70 md:flex-row md:items-center md:justify-between md:px-[6vw]">
-        <p className="flex items-center gap-2.5 text-cream">
-          <Mark className="h-5 w-5 text-petal" />
-          <span className="font-display-en text-[16px] font-semibold tracking-[-0.02em]">
-            Sunflower<span className="text-petal">_</span>tech
-          </span>
-        </p>
-        <p className="font-mono text-[11px] tracking-[0.12em]">
-          © {new Date().getFullYear()} {brand.name}
-        </p>
-      </footer>
+        {/* 02 — representative works, with the way to all of them */}
+        <section id="works" data-after-intro aria-labelledby="h-works" className="home-section">
+          <div className="grid gap-10 lg:grid-cols-[1.1fr_1fr] lg:items-end">
+            <SectionHead lang={lang} no="02" kicker={home.works.kicker} title={home.works.title} id="h-works" />
+            <div className="lg:pb-3" data-reveal style={{ ["--d" as string]: 3 }}>
+              <p className="max-w-md text-[15px] leading-[1.95] text-cream/70">{home.works.lead[lang]}</p>
+              <ul className="mt-7 flex flex-wrap gap-2">
+                {categories.map((c) => (
+                  <li key={c.id}>
+                    <Link href={`/${lang}/works#cat-${c.id}`} className="chip">
+                      {c.label[lang]}
+                      <span className="font-mono text-[10px] text-petal/80">{works.filter((w) => w.category === c.id).length}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+          <ul className="mt-14 grid gap-5 sm:grid-cols-2 md:mt-20 lg:grid-cols-4">
+            {featured.map((w, i) => (
+              <li key={w.id} className="flex">
+                <WorkCard work={w} lang={lang} index={i} />
+              </li>
+            ))}
+          </ul>
+          <div className="mt-14 flex justify-center" data-reveal>
+            <Link href={`/${lang}/works`} className="btn-gold btn-lg">
+              {home.works.more[lang]} <span aria-hidden>→</span>
+            </Link>
+          </div>
+        </section>
+
+        {/* 03 — contact */}
+        <section id="contact" data-after-intro aria-labelledby="h-contact" className="home-section home-cta relative overflow-hidden">
+          <SeedSpiral className="cta-seeds pointer-events-none absolute left-1/2 top-1/2 w-[min(1100px,140vw)] -translate-x-1/2 -translate-y-1/2 text-petal" />
+          <div className="relative flex flex-col items-center text-center">
+            <p className="font-mono text-[10.5px] uppercase tracking-[0.24em] text-petal/85" data-reveal>
+              03 — {home.contact.kicker.en}
+            </p>
+            <h2 id="h-contact" className="gold-title font-display mt-6 whitespace-pre-line text-[clamp(44px,7.4vw,104px)] leading-[1.04]" data-reveal style={{ ["--d" as string]: 1 }}>
+              <span className="gold-ink">{home.contact.title[lang]}</span>
+            </h2>
+            <p className="mt-8 max-w-lg text-[15px] leading-[1.95] text-cream/75" data-reveal style={{ ["--d" as string]: 2 }}>
+              {home.contact.lead[lang]}
+            </p>
+            <Link href={`/${lang}/contact`} className="btn-gold btn-lg mt-10" data-reveal style={{ ["--d" as string]: 3 }}>
+              {home.contact.button[lang]} <span aria-hidden>→</span>
+            </Link>
+          </div>
+        </section>
+      </main>
+      <SiteFooter lang={lang} path="" afterIntro />
     </>
   );
 }
