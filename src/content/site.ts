@@ -189,11 +189,35 @@ const sakiyomi: Work = {
   },
 };
 
+/** Project 03: inventory and stock management on kintone, with Excel VBA. */
+const kura: Work = {
+  id: "kura",
+  category: "system",
+  title: { ja: "蔵 — 在庫・入出庫管理システム（kintone + Excel VBA）", en: "Kura — Inventory & Stock Management (kintone + Excel VBA)" },
+  summary: {
+    ja: "Excel の手入力で在庫を管理していた会社向けに、原材料・製品・事務用品の在庫管理を組み立てました。kintone の 4 アプリ（品目・仕入先・入出庫・補充依頼のワークフロー）、日本語の在庫ポータル、出庫履歴・リードタイム・安全在庫から発注数を計算する補充提案、kintone のデータを集計する Excel VBA（在庫残高・棚卸表・差異分析・月次レポート）で構成しています。データは架空の会社のものです。kintone は REST API のローカル代替サーバーで動かしており、実際の kintone 環境ではまだ試していません。VBA は LibreOffice Calc で実行しています。",
+    en: "Stock management for a company that kept raw materials, products and supplies in hand-typed Excel: four kintone apps (items, suppliers, stock movements and a replenishment-request workflow), a Japanese stock portal, replenishment suggestions calculated from usage, lead times and safety stock, and Excel VBA that turns the kintone data into balances, count sheets, discrepancy checks and monthly reports. The company and data are fictional. kintone runs on a local stand-in for its REST API and has not yet been tried on a real kintone domain; the VBA was run in LibreOffice Calc.",
+  },
+  year: "2026",
+  tech: ["kintone REST API", "kintone JavaScript", "Next.js", "React", "TypeScript", "Tailwind CSS", "Node.js", "Excel VBA", "Vitest", "Playwright"],
+  featured: true,
+  video: {
+    src: "/works/kura-video.mp4",
+    poster: "/works/kura-poster.jpg",
+    length: "19:59",
+    caption: {
+      ja: "開発の流れを動画で：VS Code でのコード作成、kintone アプリの設定とテスト、日本語ポータルの全画面、Excel VBA での集計と kintone への取り込みまで。",
+      en: "The whole build on video: writing the code in VS Code, setting up and testing the kintone apps, every screen of the Japanese portal, then the Excel VBA reports and the import back into kintone.",
+    },
+  },
+};
+
 /** Real projects first, then placeholders to replace. Keep about two featured per category for the top page. */
 export const works: Work[] = [
   hinata,
   sakiyomi,
-  ...categories.flatMap((c) => [1, 2, 3, 4].filter((n) => !(c.id === "system" && n >= 3)).map((n) => placeholderWork(c.id, n, n <= 2))),
+  kura,
+  ...categories.flatMap((c) => [1, 2, 3, 4].filter((n) => !(c.id === "system" && n >= 2)).map((n) => placeholderWork(c.id, n, n <= 2))),
 ];
 
 export const featuredWorks = (limit = 8) => works.filter((w) => w.featured).slice(0, limit);
