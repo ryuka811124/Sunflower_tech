@@ -166,10 +166,34 @@ const hinata: Work = {
   },
 };
 
+/** Project 02: sales analytics with automated forecasting. */
+const sakiyomi: Work = {
+  id: "sakiyomi",
+  category: "system",
+  title: { ja: "先読み — 売上実績・経営分析システム", en: "Sakiyomi — Sales Performance & Business Analytics" },
+  summary: {
+    ja: "売上データを REST API から取り込み、PostgreSQL と dbt で集計し、経営ダッシュボードで見せる分析システムです。目標管理、商品・担当者・地域別の分析、前月・前年比較、KPI 監視に加え、過去の売上・季節性・商品ごとの実績から将来の売上を自動で予測します（予測モデルはバックテストで商品ごとに選択）。データは架空の卸売会社の合成データです。",
+    en: "An analytics system that pulls sales from a REST API, models it in PostgreSQL with dbt and shows it on management dashboards: targets, product, employee and regional performance, month and year comparisons, KPIs, and automated forecasts built from historical sales, seasonality and product performance, with the model for each product chosen by backtest. The data is synthetic, for a fictional wholesaler.",
+  },
+  year: "2026",
+  tech: ["Python", "PostgreSQL", "dbt", "FastAPI", "pandas", "statsmodels", "APScheduler", "Next.js", "TypeScript", "pytest", "Playwright"],
+  featured: true,
+  video: {
+    src: "/works/sakiyomi-video.mp4",
+    poster: "/works/sakiyomi-poster.jpg",
+    length: "15:35",
+    caption: {
+      ja: "開発の流れを動画で：VS Code でのコード作成、データパイプラインとテストの実行、localhost で全画面の説明まで。",
+      en: "The whole build on video: writing the code in VS Code, running the data pipeline and tests, then every screen explained on localhost.",
+    },
+  },
+};
+
 /** Real projects first, then placeholders to replace. Keep about two featured per category for the top page. */
 export const works: Work[] = [
   hinata,
-  ...categories.flatMap((c) => [1, 2, 3, 4].filter((n) => !(c.id === "system" && n === 4)).map((n) => placeholderWork(c.id, n, n <= 2))),
+  sakiyomi,
+  ...categories.flatMap((c) => [1, 2, 3, 4].filter((n) => !(c.id === "system" && n >= 3)).map((n) => placeholderWork(c.id, n, n <= 2))),
 ];
 
 export const featuredWorks = (limit = 8) => works.filter((w) => w.featured).slice(0, limit);
@@ -198,7 +222,7 @@ export const timeline: Year[] = Array.from({ length: 2026 - START_YEAR + 1 }, (_
 
 export const contact = {
   /** The address the contact form writes to. Until it is set, the form explains that it isn't ready. */
-  email: "",
+  email: "ryuka811124@gmail.com",
   /** How soon you usually reply. */
   response: ph("返信までの目安（例：2営業日以内）", "Usual reply time"),
   /** Links shown on the Contact page; only entries with an href appear. */
