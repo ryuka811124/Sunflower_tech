@@ -121,6 +121,16 @@ export interface Work {
   url?: string;
   /** Optional image in /public, e.g. "/works/project.jpg" (16:10). Without it, a drawn cover is shown. */
   image?: string;
+  /** Optional video in /public, shown in place of the image (16:9). */
+  video?: {
+    src: string;
+    /** Still frame shown before playback. */
+    poster: string;
+    /** Running time, e.g. "8:21". */
+    length: string;
+    /** One line on what the video shows. */
+    caption: T;
+  };
 }
 
 const placeholderWork = (category: CategoryId, n: number, featured: boolean): Work => ({
@@ -139,14 +149,21 @@ const hinata: Work = {
   category: "system",
   title: { ja: "ひなた — 顧客・予約・会計 統合管理システム", en: "Hinata — Customer, Reservation & Finance Management" },
   summary: {
-    ja: "予約制のお店のための統合管理システム。二重予約を防ぐ予約カレンダー、完了した施術からの請求書の自動作成、入金・経費・月次レポートまでをひとつのデータで管理します。単体・コンポーネント・E2E テストを通してから GitHub Pages に自動公開。",
-    en: "An integrated back office for appointment-based businesses: a booking calendar that refuses double bookings, invoices drafted from completed work, payments, expenses and monthly reports, all on one connected record. Unit, component and end-to-end tests run before every automatic deploy to GitHub Pages.",
+    ja: "予約制のお店のための統合管理システムを、ゼロから開発しました。二重予約を防ぐ予約カレンダー、完了した施術からの請求書の自動作成、入金・経費・月次レポートまでを、ひとつのデータでつなげて管理します。単体・コンポーネント・E2E テストですべての機能を確認しています。",
+    en: "An integrated management system for appointment-based businesses, built from scratch: a booking calendar that refuses double bookings, invoices drafted from completed work, and payments, expenses and monthly reports, all on one connected record. Every feature is covered by unit, component and end-to-end tests.",
   },
   year: "2026",
   tech: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Zod", "Vitest", "Playwright", "GitHub Actions"],
   featured: true,
-  url: "https://ryuka811124.github.io/hinata/",
-  image: "/works/hinata.png",
+  video: {
+    src: "/works/hinata-video.mp4",
+    poster: "/works/hinata-poster.jpg",
+    length: "8:20",
+    caption: {
+      ja: "開発の流れを動画で：VS Code でのコード作成、テストとビルドの実行、Web 上での動作確認まで。",
+      en: "The whole build on video: writing the code in VS Code, running the tests and build, then the system working on the web.",
+    },
+  },
 };
 
 /** Real projects first, then placeholders to replace. Keep about two featured per category for the top page. */

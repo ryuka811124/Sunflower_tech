@@ -188,6 +188,7 @@ export const worksPage = {
   } as T,
   count: { ja: "件", en: "projects" } as T,
   visit: { ja: "サイトを見る", en: "Visit" } as T,
+  video: { ja: "動画", en: "Video" } as T,
   jump: { ja: "カテゴリー", en: "Categories" } as T,
 };
 
