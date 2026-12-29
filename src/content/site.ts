@@ -229,6 +229,24 @@ const toriyose: Work = {
   },
 };
 
+/** Project 06: project and task management with real-time collaboration. */
+const dandori: Work = {
+  id: "dandori",
+  category: "system",
+  title: { ja: "段取り — プロジェクト・タスク管理システム", en: "Dandori — Project & Task Management" },
+  summary: {
+    ja: "複数のプロジェクトとタスクを、チーム全員がリアルタイムで共同編集できるプロジェクト管理システムです。プロジェクトはテンプレートから登録でき、選んだメンバーの職種に合わせてタスクを割り当て、営業日で日程を組みます。カンバンボードとガントチャートで進捗を管理し、タスクの依存関係（循環は拒否）とクリティカルパスを表示します。ガントのバーを動かすと、後続タスクが土日・祝日・年末年始を除いた営業日でずれます。週ごとの稼働率から人員の過不足を見つけて担当を振り替え、出来高管理（EVM: PV・EV・AC・CPI・SPI・完了時見込み）でコストを分析します。期限が近いタスクは BullMQ のジョブで担当者に通知します。変更は WebSocket（Socket.IO と Redis アダプター）で 2 台の API サーバーをまたいで全員の画面に即座に反映し、同時編集はバージョン番号による楽観ロックで、別の項目なら統合、同じ項目なら競合として扱います。",
+    en: "A project and task management system that the whole team edits together in real time. Projects are registered from templates: tasks are assigned by the chosen members' roles and scheduled in working days. Progress is managed on a Kanban board and a Gantt chart with task dependencies (loops are refused) and the critical path; dragging a Gantt bar pushes the successors later in working days, skipping weekends, Japanese holidays and the year-end closure. Weekly load per person shows who is over- or under-booked so work can be reassigned, and earned value management (PV, EV, AC, CPI, SPI and the forecast at completion) analyses cost. Tasks close to their due date send the assignee a reminder through BullMQ jobs. Changes reach every screen at once over WebSockets (Socket.IO with the Redis adapter), across two API servers, and simultaneous edits use optimistic locking with a version number: edits to different fields are merged, edits to the same field are reported as a conflict.",
+  },
+  year: "2026",
+  tech: ["Next.js", "React", "TypeScript", "NestJS", "PostgreSQL", "Socket.IO", "Redis", "BullMQ", "Auth.js", "Apache ECharts", "Tailwind CSS", "Vitest", "Playwright"],
+  featured: true,
+  video: {
+    src: "/works/dandori-video.mp4",
+    poster: "/works/dandori-poster.jpg",
+  },
+};
+
 /** Real projects first, then placeholders to replace. Keep about two featured per category for the top page. */
 export const works: Work[] = [
   hinata,
@@ -236,6 +254,7 @@ export const works: Work[] = [
   kura,
   kizami,
   toriyose,
+  dandori,
   ...categories.flatMap((c) => [1, 2, 3, 4].filter((n) => c.id !== "system").map((n) => placeholderWork(c.id, n, n <= 2))),
 ];
 
