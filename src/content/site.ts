@@ -264,6 +264,24 @@ const sonae: Work = {
   },
 };
 
+/** Project 08: customer inquiry and complaint management on Salesforce Service Cloud. */
+const madoguchi: Work = {
+  id: "madoguchi",
+  category: "system",
+  title: { ja: "窓口 — 問い合わせ・苦情管理システム", en: "Madoguchi — Customer Inquiry & Complaint Management" },
+  summary: {
+    ja: "家電メーカーのサポートセンター向けに、問い合わせと苦情を受付から解決まで管理するシステムです。Salesforce Service Cloud のメタデータ（Apex・Lightning Web Components・フロー・レポートとダッシュボード）として作り、同じメタデータを読み込んで動くローカルの検証環境で動作を確認しています。お客様はサポートサイトから問い合わせ、入力中に関係するナレッジ記事が表示されます。外部システムからは OAuth 認証の REST API で登録できます。Apex の分類器（文字の 2-gram とナイーブベイズ、キーワードのルール）が分類・感情・緊急度を判定し、フローが Omni-Channel で対応可能な担当者のうち、スキルを持ち担当件数がいちばん少ない人に割り当てます。確信度が低いものは振り分け待ちに回り、担当者が確定した分類で再学習します。対応履歴、優先度ごとの SLA（初回応答・解決）のカウントダウン、期限超過時の上長・お客様相談室への自動エスカレーション、完了時の満足度アンケート、担当者と責任者のダッシュボードを備えます。Claude API による分類も任意で使えます。",
+    en: "A system for an appliance maker's support centre that manages inquiries and complaints from the first message to resolution. It is built as Salesforce Service Cloud metadata (Apex, Lightning Web Components, flows, reports and dashboards) and checked on a local test environment that loads the same metadata. Customers write in from a support site that suggests matching knowledge articles as they type; partner systems use a REST API with OAuth. An Apex classifier (character bigrams with naive Bayes, plus keyword rules) sets the category, sentiment and urgency, and a flow assigns the case through Omni-Channel to the available agent who has the skill and the lightest workload. Low-confidence cases wait in a triage queue, and the categories agents confirm retrain the model. It keeps the full response history, counts down the first-response and resolution targets for each priority, escalates overdue cases to the owner's manager and then the customer relations desk, sends a satisfaction survey when a case is closed, and has dashboards for agents and supervisors. Classification with the Claude API is optional.",
+  },
+  year: "2026",
+  tech: ["Salesforce (SFDX)", "Apex", "Lightning Web Components", "Flow", "SLDS", "Reports & Dashboards", "Node.js", "TypeScript", "SQLite", "Jest", "Vitest", "Playwright"],
+  featured: true,
+  video: {
+    src: "/works/madoguchi-video.mp4",
+    poster: "/works/madoguchi-poster.jpg",
+  },
+};
+
 /** Real projects first, then placeholders to replace. Keep about two featured per category for the top page. */
 export const works: Work[] = [
   hinata,
@@ -273,6 +291,7 @@ export const works: Work[] = [
   toriyose,
   dandori,
   sonae,
+  madoguchi,
   ...categories.flatMap((c) => [1, 2, 3, 4].filter((n) => c.id !== "system").map((n) => placeholderWork(c.id, n, n <= 2))),
 ];
 
