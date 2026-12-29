@@ -211,12 +211,31 @@ const kizami: Work = {
   },
 };
 
+/** Project 05: purchasing and procurement with rule-based approval routes. */
+const toriyose: Work = {
+  id: "toriyose",
+  category: "system",
+  title: { ja: "取寄 — 購買・調達管理システム", en: "Toriyose — Purchasing & Procurement Management" },
+  summary: {
+    ja: "購買申請から発注・納品・支払いまでを管理する購買・調達システムです。承認ルートは金額・部署・購買区分、予算超過や新規取引先の有無によって自動で変わり（部門長 → 情報システム部 → 購買部 → 経理部 → 役員）、ルールは kintone アプリで業務担当者が管理します。同じ承認エンジンがポータルと kintone のカスタマイズ JS の両方で動き、不在時の代理承認や本人申請の扱いにも対応します。承認済みの申請は仕入先ごとに 1 枚の注文書（PDF・Excel）にまとめ、分納を含む納品と検収、注文・検収・請求の 3 点照合、部署 × 区分の予算管理、購買履歴の分析と仕入先評価を備えています。通知・請求照合・納期遅れチェックなどの自動化は、kintone の Webhook とスケジュール実行の Node.js フローで行います。",
+    en: "A purchasing and procurement system that takes a purchase from request to order, delivery and payment. The approval route changes automatically with the amount, department and category, and when a request goes over budget or uses a new supplier (department head → IT → purchasing → accounting → executive). Business users keep the rules in a kintone app, and the same approval engine runs in the portal and in kintone's customize JavaScript, with deputies for absent approvers and safeguards against self-approval. Approved requests are grouped into one purchase order per supplier (PDF and Excel), with delivery tracking including partial deliveries, inspection, a three-way match of order, receipt and invoice, department × category budget monitoring, purchase history analysis and supplier scorecards. Notifications, invoice matching and overdue checks run as Node.js flows started by kintone webhooks and a scheduler.",
+  },
+  year: "2026",
+  tech: ["kintone REST API", "kintone JavaScript", "kintone process management", "Node.js", "Next.js", "React", "TypeScript", "Tailwind CSS", "ExcelJS", "PDFKit", "SQLite", "Vitest", "Playwright"],
+  featured: true,
+  video: {
+    src: "/works/toriyose-video.mp4",
+    poster: "/works/toriyose-poster.jpg",
+  },
+};
+
 /** Real projects first, then placeholders to replace. Keep about two featured per category for the top page. */
 export const works: Work[] = [
   hinata,
   sakiyomi,
   kura,
   kizami,
+  toriyose,
   ...categories.flatMap((c) => [1, 2, 3, 4].filter((n) => c.id !== "system").map((n) => placeholderWork(c.id, n, n <= 2))),
 ];
 
