@@ -145,8 +145,8 @@ const hinata: Work = {
   category: "system",
   title: { ja: "ひなた — 顧客・予約・会計 統合管理システム", en: "Hinata — Customer, Reservation & Finance Management" },
   summary: {
-    ja: "予約制のお店（サロン・スタジオ・教室など）のための、顧客・予約・会計の統合管理システムです。顧客・予約・請求・入金をひとつのデータでつなぎ、予約カレンダーは同じスタッフや同じ顧客の二重予約を防いで空き時間を提案します。完了した予約からは請求書を自動で作成し、入金・未収金・経費を管理して、月別の売上・利益・サービス別売上をレポートで確認できます。日本語と英語に対応しています。",
-    en: "An integrated customer, reservation and finance system for appointment-based businesses such as salons, studios and lessons. Customers, bookings, invoices and payments share one connected record: the booking calendar refuses double bookings for the same staff member or customer and suggests free times, completed bookings draft their invoices automatically, and payments, receivables, expenses and monthly reports of revenue, profit and sales by service are managed in one place. Available in Japanese and English.",
+    ja: "予約制のお店（サロン・スタジオ・教室など）のための、顧客・予約・会計の統合管理システムです。顧客・予約・請求・入金をひとつのデータでつなぎ、予約カレンダーは同じスタッフや同じ顧客の二重予約を防いで空き時間を提案します。完了した予約からは請求書を自動で作成し、入金・未収金・経費を管理して、月別の売上・利益・サービス別売上をレポートで確認できます。日本語（標準）と英語に対応しています。",
+    en: "An integrated customer, reservation and finance system for appointment-based businesses such as salons, studios and lessons. Customers, bookings, invoices and payments share one connected record: the booking calendar refuses double bookings for the same staff member or customer and suggests free times, completed bookings draft their invoices automatically, and payments, receivables, expenses and monthly reports of revenue, profit and sales by service are managed in one place. Japanese by default, with English available.",
   },
   year: "2026",
   tech: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Zod", "Vitest", "Playwright", "GitHub Actions"],
@@ -163,8 +163,8 @@ const sakiyomi: Work = {
   category: "system",
   title: { ja: "先読み — 売上実績・経営分析システム", en: "Sakiyomi — Sales Performance & Business Analytics" },
   summary: {
-    ja: "売上データを REST API から取り込み、PostgreSQL と dbt で集計して経営ダッシュボードに表示する売上分析システムです。目標管理、商品・担当者・地域別の分析、前月・前年比較、KPI 監視を備え、過去の売上・季節性・商品ごとの実績から将来の売上を自動で予測します（予測モデルは商品ごとにバックテストで選択）。データの取り込みから予測までは、毎晩スケジュールで自動実行されます。",
-    en: "A sales analytics system that pulls sales data from a REST API, models it in PostgreSQL with dbt and presents it on management dashboards: target management, product, employee and regional performance, month and year comparisons and KPI monitoring, plus automated forecasts built from historical sales, seasonality and product performance, with the model for each product chosen by backtest. The whole chain, from extraction to forecast, runs on a nightly schedule.",
+    ja: "売上データを REST API から取り込み、PostgreSQL と dbt で集計して日本語の経営ダッシュボードに表示する売上分析システムです。目標管理、商品・担当者・地域別の分析、前月・前年比較、KPI 監視を備え、過去の売上・季節性・商品ごとの実績から将来の売上を自動で予測します（予測モデルは商品ごとにバックテストで選択）。データの取り込みから予測までは、毎晩スケジュールで自動実行されます。",
+    en: "A sales analytics system that pulls sales data from a REST API, models it in PostgreSQL with dbt and presents it on Japanese-language management dashboards: target management, product, employee and regional performance, month and year comparisons and KPI monitoring, plus automated forecasts built from historical sales, seasonality and product performance, with the model for each product chosen by backtest. The whole chain, from extraction to forecast, runs on a nightly schedule.",
   },
   year: "2026",
   tech: ["Python", "PostgreSQL", "dbt", "FastAPI", "pandas", "statsmodels", "APScheduler", "Next.js", "TypeScript", "pytest", "Playwright"],
