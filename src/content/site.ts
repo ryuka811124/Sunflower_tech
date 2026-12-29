@@ -247,6 +247,23 @@ const dandori: Work = {
   },
 };
 
+const sonae: Work = {
+  id: "sonae",
+  category: "system",
+  title: { ja: "備え — 備品・資産管理システム", en: "Sonae — Equipment & Asset Management" },
+  summary: {
+    ja: "会社の備品と固定資産を、登録から廃棄まで一か所で管理するシステムです。資産ごとに QR コード付きのラベルを発行し、社員がスマートフォンのカメラで読み取ると、その資産の詳細を開いて修理・不具合をその場で報告できます。依頼は保守担当の画面と通知に届き、受付・対応中・完了の進み具合が報告した人のスマートフォンにも反映されます。社員への貸出と返却、設置場所の移動、保守履歴、点検予定と点検結果（不合格の項目からは修理依頼を自動作成）を記録します。減価償却は定額法・200% 定率法（保証率による改定償却率への切り替え）・一括償却・少額資産に対応し、月割り・円未満切り捨て・備忘価額 1 円で計算して、固定資産台帳を Excel に出力します。廃棄は承認とデータ消去証明を経て、売却損益まで記録します。権限は資産管理担当・保守担当・一般社員の 3 つで、REST API も備えています。",
+    en: "A system that manages a company's equipment and fixed assets in one place, from registration to disposal. Every asset gets a label with a QR code: staff scan it with a phone camera to open the asset's details and report a fault on the spot. The request reaches the maintenance team's screen and notifications, and its progress (accepted, in progress, done) shows up on the reporter's phone. The system records loans to employees and returns, moves between locations, maintenance history, and inspection schedules and results (a failed check item opens a repair request automatically). Depreciation follows Japanese rules: straight-line, 200% declining balance with the switch to the revised rate at the guarantee amount, three-year lump-sum and small assets, calculated by month, rounded down to the yen and leaving a memorandum value of 1 yen; the fixed asset register exports to Excel. Disposal goes through approval and a data-erasure certificate and records the gain or loss on sale. There are three roles (asset manager, maintenance, staff) and a REST API.",
+  },
+  year: "2026",
+  tech: ["Python", "Django", "HTMX", "PostgreSQL", "Django REST Framework", "qrcode", "jsQR", "OpenPyXL", "Playwright"],
+  featured: true,
+  video: {
+    src: "/works/sonae-video.mp4",
+    poster: "/works/sonae-poster.jpg",
+  },
+};
+
 /** Real projects first, then placeholders to replace. Keep about two featured per category for the top page. */
 export const works: Work[] = [
   hinata,
@@ -255,6 +272,7 @@ export const works: Work[] = [
   kizami,
   toriyose,
   dandori,
+  sonae,
   ...categories.flatMap((c) => [1, 2, 3, 4].filter((n) => c.id !== "system").map((n) => placeholderWork(c.id, n, n <= 2))),
 ];
 
