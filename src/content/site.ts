@@ -282,6 +282,24 @@ const madoguchi: Work = {
   },
 };
 
+/** Project 09: quality control and defect management (SPC, CAPA, machine learning). */
+const mikiwame: Work = {
+  id: "mikiwame",
+  category: "system",
+  title: { ja: "見極め — 品質管理・不良管理システム", en: "Mikiwame — Quality Control & Defect Management" },
+  summary: {
+    ja: "ボルト・ナットの工場向けに、検査の記録から是正処置までを管理する品質管理システムです。検査登録では、ロットごとの製造条件・管理特性ごとの測定値・見つかった不良をまとめて記録し、規格外の値はその場で赤く表示します。不良のメモは文章の分類モデル（文字 n-gram とロジスティック回帰）が不良区分の候補を出します。SPC では Phase I の手順で管理限界を自動で求め（限界外の群を除いて収束するまで計算し直し）、X̄-R 管理図の新しい群ごとに Nelson ルールで判定します。直近の平均値の回帰から上昇・下降の傾向を検出し、管理限界に達するまでの群数を予測するので、限界を超える前に異常をとらえられます。工程能力（Cp・Cpk と信頼区間・Pp・Ppk・規格外の推定）、Laney p′ 管理図による週ごとの不良率、パレート分析、アラームから起票できる是正処置（なぜなぜ分析と、Fisher の正確検定などによる効果確認）、週次不良率の予測、勾配ブースティング（Poisson 損失）で不良率を高める製造条件を示す要因分析と条件を変えた予測を備えます。測定器は API キーで測定値を送信でき、アラームは開いているすべての画面にリアルタイムで通知されます。",
+    en: "A quality control system for a bolt and nut factory that covers everything from the inspection record to the corrective action. Inspection registration records a lot's production conditions, the measurements for each characteristic and the defects found, and out-of-spec values turn red as they are typed. A text classifier (character n-grams with logistic regression) suggests the defect type from the inspector's memo. For SPC, control limits are computed automatically with a Phase I procedure (out-of-control subgroups are removed and the limits recomputed until stable), and every new subgroup on the X-bar/R charts is checked against the Nelson rules. A regression on the latest subgroup means detects a rising or falling trend and predicts how many subgroups remain before a control limit is reached, so a problem is caught before the limit is crossed. It also has process capability (Cp and Cpk with confidence intervals, Pp, Ppk, expected out-of-spec rate), weekly defect rates on a Laney p′ chart, Pareto analysis, corrective actions opened straight from an alarm (with five whys and effect verification by Fisher's exact test and other tests), a weekly defect-rate forecast, and a factor analysis with gradient boosting (Poisson loss) that shows which production conditions go with more defects, with what-if predictions. Measuring devices send results with an API key, and alarms reach every open screen in real time.",
+  },
+  year: "2026",
+  tech: ["Python", "FastAPI", "SQLAlchemy", "PostgreSQL", "pandas", "NumPy", "SciPy", "scikit-learn", "React", "TypeScript", "Vite", "Plotly.js", "pytest", "Vitest", "Playwright"],
+  featured: true,
+  video: {
+    src: "/works/mikiwame-video.mp4",
+    poster: "/works/mikiwame-poster.jpg",
+  },
+};
+
 /** Real projects first, then placeholders to replace. Keep about two featured per category for the top page. */
 export const works: Work[] = [
   hinata,
@@ -292,6 +310,7 @@ export const works: Work[] = [
   dandori,
   sonae,
   madoguchi,
+  mikiwame,
   ...categories.flatMap((c) => [1, 2, 3, 4].filter((n) => c.id !== "system").map((n) => placeholderWork(c.id, n, n <= 2))),
 ];
 
