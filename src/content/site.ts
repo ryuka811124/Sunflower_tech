@@ -317,6 +317,23 @@ const hagukumi: Work = {
   },
 };
 
+const fumibako: Work = {
+  id: "fumibako",
+  category: "system",
+  title: { ja: "文箱 — 文書・契約管理システム", en: "Fumibako — Document & Contract Management" },
+  summary: {
+    ja: "商社向けに、契約書と社内文書をまとめて管理するシステムです。契約書の Word または PDF を取り込むと、本文から相手方・契約期間・金額・自動更新・更新拒絶の通知期限を読み取り、根拠の文と一緒に表示します。文書種別はキーワードから提案し、相手先は取引先マスタと照合します。文書は 0.1・0.2 と下書きの版を重ね、承認されると 1.0 として発行されます。チェックアウト中はほかの人が上書きできず、各版にはその時点のプロパティのスナップショットが残り、2 つの版を文単位で比較できます。承認ルートは文書から自動で決まり、上長に加えて、契約書や機密文書は法務、1,000 万円以上は役員の決裁へ回ります。アクセス権はライブラリから継承するか文書ごとに設定し、機密文書は自動で個別の権限になります。全文検索（Meilisearch）は、タイトル・部署・取引先・文書種別・本文をひとつの検索窓で探し、「相手:」「部署:」「満了<日付」などの指定、絞り込みの件数、一致箇所の強調表示に対応します。権限による絞り込みは検索エンジンの中で行うため、読めない文書は件数にも出ません。毎朝の期限アラートは満了前と更新拒絶の期限前に担当者へまとめて通知し、同じしきい値の通知は一度だけ送ります。監査ログは追記のみでハッシュの連鎖を持ち、改ざんを検証できます。監査レポート（アクセス拒否・機密文書の閲覧・CSV 出力）、保存期間とリーガルホールド、自動フローの実行記録も備えます。",
+    en: "A system for a trading company that keeps contracts and internal documents in one place. Importing a contract as a Word or PDF file reads the partner, contract period, amount, automatic renewal and notice period out of its text, and shows each value with the sentence it came from. The document type is suggested from keywords and the partner is matched against the partner list. Documents build up draft versions 0.1, 0.2 and so on, and approval publishes them as 1.0. While a document is checked out nobody else can save over it, every version keeps a snapshot of the document's properties at that moment, and any two versions can be compared sentence by sentence. The approval route is worked out from the document: the manager, legal for contracts and confidential documents, and an executive from ¥10 million. Permissions are inherited from the library or set per document, and confidential documents get their own automatically. Full-text search (Meilisearch) covers title, department, partner, document type and content in one box, with prefixes such as 相手:, 部署: and 満了<date, facet counts and highlighted matches. Permission trimming happens inside the search engine, so documents a person cannot open never appear, not even in the counts. A daily expiry check sends each owner one digest before contracts end and before the last day to refuse renewal, and each threshold is sent only once. The audit log is append-only and hash-chained, so tampering can be detected. It also has an audit report (refused access, confidential views, CSV export), retention periods with legal hold, and a run log for each automated flow.",
+  },
+  year: "2026",
+  tech: ["TypeScript", "React", "Fastify", "Node.js", "PostgreSQL", "Kysely", "Meilisearch", "pdf.js", "Recharts", "Nodemailer", "Mailpit", "Vitest", "Playwright"],
+  featured: true,
+  video: {
+    src: "/works/fumibako-video.mp4",
+    poster: "/works/fumibako-poster.jpg",
+  },
+};
+
 /** Real projects first, then placeholders to replace. Keep about two featured per category for the top page. */
 export const works: Work[] = [
   hinata,
@@ -329,6 +346,7 @@ export const works: Work[] = [
   madoguchi,
   mikiwame,
   hagukumi,
+  fumibako,
   ...categories.flatMap((c) => [1, 2, 3, 4].filter((n) => c.id !== "system").map((n) => placeholderWork(c.id, n, n <= 2))),
 ];
 
