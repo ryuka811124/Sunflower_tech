@@ -300,6 +300,23 @@ const mikiwame: Work = {
   },
 };
 
+const hagukumi: Work = {
+  id: "hagukumi",
+  category: "system",
+  title: { ja: "育み — 研修・資格管理システム", en: "Hagukumi — Employee Training & Qualification Management" },
+  summary: {
+    ja: "化学メーカー向けに、研修の申請から受講・修了、資格の有効期限までを管理するシステムです。職種ごとに必要な資格（必須・優先度）とスキルの目標レベルを決めると、スキルマトリクスが全員の不足を自動で洗い出します。不足は必須かどうか・優先度・期限の近さで重み付けし、重み付きの貪欲な集合被覆で、期限までに終わる日程・費用・研修時間を考えた推奨研修の組み合わせを計算します。異動シミュレーションでは、別の職種に移った場合の要件と研修計画をその場で確認できます。研修の申請は、上長の承認に加えて、費用が基準額以上・部署予算の超過・前提資格の不足のときは人事の承認へ自動で回り、承認されるとカレンダーの招待（.ics）付きのメールが届きます。毎日の期限アラートは本人と上長にまとめて通知し、同じしきい値の通知は一度だけ送ります。受講結果を確定すると、資格と新しい有効期限・スキルレベル・修了証・通知まで一度に反映されます。過去の更新記録から、通知を何日前に出せば失効を減らせるか、同じ日に期限が集中する部署、まとめて開講すべき講座を提案します（統計とルールによる計算で、機械学習は使っていません）。費用分析（部署別の予算と実績・月別の推移・CSV）、修了状況のレポート、版を残す文書ライブラリ、自動フローの実行記録を備えます。",
+    en: "A system for a chemical manufacturer that manages training from the application through attendance and completion, along with qualification expiry dates. Each job role lists its required qualifications (mandatory, priority) and target skill levels, and the skill matrix finds everyone's gaps automatically. Gaps are weighted by whether they are mandatory, their priority and how close the expiry date is, and a weighted greedy set cover picks the recommended courses, taking into account sessions that finish before the deadline, cost and training time. A transfer simulation shows the requirements and training plan for a different job role straight away. Applications always go to the manager, and also to HR when the cost is at or above a set amount, the department budget would be exceeded or a prerequisite is missing; approval sends a mail with a calendar invitation (.ics). A daily expiry check sends each person and each manager one digest, and each threshold is notified only once. Confirming the results of a session updates qualifications and their new expiry dates, skill levels, certificates and notices in one step. From past renewals it suggests how early the first reminder should go out to reduce lapses, flags departments where many expiry dates fall on the same day, and proposes courses to run as a bundle (statistics and rules, no machine learning). It also has cost analysis (budget against actual by department, monthly trend, CSV), completion reports, a document library that keeps every version, and a run log for each automated flow.",
+  },
+  year: "2026",
+  tech: ["TypeScript", "SvelteKit", "Svelte 5", "Node.js", "PostgreSQL", "Drizzle ORM", "Apache ECharts", "Nodemailer", "Mailpit", "Vitest", "Playwright"],
+  featured: true,
+  video: {
+    src: "/works/hagukumi-video.mp4",
+    poster: "/works/hagukumi-poster.jpg",
+  },
+};
+
 /** Real projects first, then placeholders to replace. Keep about two featured per category for the top page. */
 export const works: Work[] = [
   hinata,
@@ -311,6 +328,7 @@ export const works: Work[] = [
   sonae,
   madoguchi,
   mikiwame,
+  hagukumi,
   ...categories.flatMap((c) => [1, 2, 3, 4].filter((n) => c.id !== "system").map((n) => placeholderWork(c.id, n, n <= 2))),
 ];
 
