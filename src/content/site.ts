@@ -351,6 +351,23 @@ const nagomi: Work = {
   },
 };
 
+const kazami: Work = {
+  id: "kazami",
+  category: "system",
+  title: { ja: "風見 — IoT 環境センサーの監視システム", en: "Kazami — IoT Environmental Sensor Network" },
+  summary: {
+    ja: "離れた拠点の温度・湿度・CO₂・気圧を集め、通信が切れても測定値を失わない監視システムです。機器とサーバーは Rust で書き、20 台の機器が 10 秒ごとに測った値を、MQTT ブローカーの EMQX を通して TimescaleDB に保存します。画面では、日本地図と拠点の配置図で状態を確かめ、範囲の名前がついたゲージ、1 時間から 1 か月までのグラフ、ヒートマップ、最大 6 台の比較で値を読み取れます。中心となるのは、機器の手元に測定値を残す仕組みです。測定値はまずフラッシュメモリー用の記録領域に書き、サーバーがデータベースに保存したと答えるまで消しません。回線が戻ると最新の値から届き、たまっていた分が古い順に続きます。書き込みの途中で電源が落ちても壊れないことは、約 7 万通りの瞬間で電源を切るテストで確かめています。後から届いた値も同じルールで測定順に判定するので、途絶中に起きた異常も、実際に始まった時刻で分かります。アラートは上限・下限のほか、急な変化、いつもとの違い、値の固着、応答なし、通信の途絶に対応し、メールで知らせます。電波、電池の減り方と交換までの日数、手元に保存できる残りも一覧で確認できます。センサーは実物ではなく、レジスターの動きまで再現したシミュレーションを使っています。",
+    en: "A monitoring system that collects temperature, humidity, CO₂ and air pressure from distant sites and keeps every reading when the network fails. Nodes and server are written in Rust: 20 nodes measure every 10 seconds, and the values travel through the MQTT broker EMQX into TimescaleDB. The web app shows each site on a map of Japan and on a plan of its own, with gauges that name their ranges, charts from an hour to a month, a heatmap, and up to six nodes side by side. At the centre is the buffer on each node. A reading is first written to a log made for flash memory, and is let go only when the server says it is in the database. When the line returns, the newest value arrives first and the backlog follows in order. A test that cuts the power at about 70,000 different moments checks that no failure in the middle of a write breaks the log. Late readings go through the same rules in the order they were measured, so a fault during an outage is still found, with the time it really began. Alerts cover limits, sudden changes, values unusual for the hour, stuck values, sensors that do not answer and lost connections, and go out by mail. Signal, battery trend with the days left, and the space left in each buffer are listed per node. The sensors are not physical ones: they are simulated down to their registers.",
+  },
+  year: "2026",
+  tech: ["Rust", "MQTT", "EMQX", "TimescaleDB", "PostgreSQL", "Grafana", "Tokio", "axum", "embedded-hal", "Vue", "TypeScript", "D3", "Vitest", "Playwright"],
+  featured: true,
+  video: {
+    src: "/works/kazami-video.mp4",
+    poster: "/works/kazami-poster.jpg",
+  },
+};
+
 /** Real projects first, then placeholders to replace. Keep about two featured per category for the top page. */
 export const works: Work[] = [
   hinata,
@@ -365,6 +382,7 @@ export const works: Work[] = [
   hagukumi,
   fumibako,
   nagomi,
+  kazami,
   ...categories.flatMap((c) => [1, 2, 3, 4].filter((n) => c.id !== "system").map((n) => placeholderWork(c.id, n, n <= 2))),
 ];
 
