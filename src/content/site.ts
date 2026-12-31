@@ -368,6 +368,23 @@ const kazami: Work = {
   },
 };
 
+const shirube: Work = {
+  id: "shirube",
+  category: "system",
+  title: { ja: "標 — 災害対応・避難調整システム", en: "Shirube — Disaster Response & Evacuation Coordination" },
+  summary: {
+    ja: "災害対策本部と、消防・警察・避難所・道路・消防団が同じ地図を見ながら動くためのシステムです。立体の地図に、洪水と地震のハザードマップ、避難所の収容状況、通行止め、被害、出動中の隊を重ねて表示し、誰かの操作はすべての画面にすぐ届きます。中心となるのは避難経路の計算です。約 3,200 区間の道路網を、浸水の深さ・揺れ・急傾斜・通行止めをもとに評価し、最短の道がふさがったときは、重なりの少ない代わりの経路を最大 3 つ示します。通行止めは記録に残さずに試すこともでき、経路がどう変わるか、車で行けなくなる人が何人いるかをその場で確かめられます。避難する人を空きのある避難所へ割り当て、場所が足りなければその人数も示します。出動は、いま通れる道路での到着時間から選びます。避難情報は、地図で囲んだ区域の住民・65 歳以上・建物の数を確かめてから発令します。現場用の Android アプリでは、圏外でも被害を報告でき、報告は端末に残って、つながると自動で送られます。地図は GDAL で作り、PostGIS と GeoServer から配信しています。地形・街・災害の想定は、計算で作ったデータです。Android アプリはコンピューター上のテストで確認しており、実機では動かしていません。",
+    en: "A system that lets a disaster headquarters, the fire and police departments, shelters, the road office and volunteers work from one map. Flood and earthquake hazards, shelters with their occupancy, closed roads, damage and crews on the way are layered on a tilted 3D map, and every change reaches all screens at once. At the centre is the search for evacuation routes. A network of about 3,200 road sections is weighed by flood depth, shaking, steep slopes and closures, and when the usual way is blocked, up to three alternatives with little overlap are offered. Roads can also be closed on trial, without any record, to see how routes change and how many people could no longer be reached by car. People who must leave are assigned to shelters with free places, and if the places are not enough, the missing number is shown. Crews are chosen by travel time on the roads that are open now. Before an evacuation order is issued, the residents, people over 65 and buildings inside the drawn area are counted. The Android app for the field takes damage reports without a network: they stay on the phone and are sent when the connection returns. The maps are prepared with GDAL and served from PostGIS through GeoServer. Terrain, city and hazards are computed data. The Android app has been tested on a computer, not on a physical phone.",
+  },
+  year: "2026",
+  tech: ["Kotlin", "Ktor", "PostgreSQL", "PostGIS", "GeoServer", "GDAL", "MapLibre GL JS", "React", "TypeScript", "Android", "Jetpack Compose", "Vitest", "Playwright"],
+  featured: true,
+  video: {
+    src: "/works/shirube-video.mp4",
+    poster: "/works/shirube-poster.jpg",
+  },
+};
+
 /** Real projects first, then placeholders to replace. Keep about two featured per category for the top page. */
 export const works: Work[] = [
   hinata,
@@ -383,6 +400,7 @@ export const works: Work[] = [
   fumibako,
   nagomi,
   kazami,
+  shirube,
   ...categories.flatMap((c) => [1, 2, 3, 4].filter((n) => c.id !== "system").map((n) => placeholderWork(c.id, n, n <= 2))),
 ];
 
