@@ -334,6 +334,23 @@ const fumibako: Work = {
   },
 };
 
+const nagomi: Work = {
+  id: "nagomi",
+  category: "system",
+  title: { ja: "和み — ビルの省エネ最適化システム", en: "Nagomi — Smart Building Energy Optimization" },
+  summary: {
+    ja: "商業ビルの電力を設備ごとに見守り、快適な室温を守りながら空調の電力を減らすシステムです。45 台の計器と 24 区画の空調の値を Apache Flink がストリーム処理で 1 分値と 30 分値に集計し、InfluxDB に保存します。監視センターでは、ビルを階ごとの立体図で表示し、部屋を室温・空調の電力・在室率で色分けします。使用量は、階と時間のヒートマップ、用途別・階別のグラフ、設備ごとの順位で分析できます。電気の基本料金を決める 30 分デマンドは、いまの 30 分の着地の見込みを目標値や契約電力と並べて表示します。異常検知は設備ごとの「いつもの範囲」と毎分比べ、15 分続けて外れると、過剰消費・時間外稼働・計測の停止として知らせます。需要予測は天気予報と過去の計測値から 48 時間先までを示し、単純な予想との誤差の比較も表示します。中心となる運転計画では、部屋の熱の動きを数式にし、Google OR-Tools で、快適な室温の範囲とピーク電力の上限を守りながら料金が低くなる空調の運転を、区画ごとに 30 分単位で決めます。結果はビルのシミュレーターで確かめ、従来のタイマー運転と比べたうえで承認すると、翌日の空調がその計画で動きます。省エネ試算では、LED 化や設定温度の変更などを 1 年分シミュレーションし、料金・CO2 の変化と、快適さが損なわれないかを並べて示します。",
+    en: "A system that watches a commercial building's electricity down to each piece of equipment, and cuts what the air conditioning uses while rooms stay comfortable. Apache Flink turns the readings of 45 meters and 24 air-conditioned rooms into 1-minute and 30-minute values as a stream and stores them in InfluxDB. The control center draws the building floor by floor, with rooms coloured by temperature, air-conditioning power or occupancy. Usage can be studied as a heatmap of floors over the day, by use and floor, and as a ranking of all equipment. The half-hour demand that sets the basic electricity charge is shown with where the current period is heading, next to the target and the contract. Anomaly detection compares every meter with its own usual range each minute, and after 15 minutes outside it reports excess use, running out of hours or a silent meter. The demand forecast covers the next 48 hours from the weather forecast and past readings, with its error shown beside that of a simple guess. At the centre is the schedule: the way heat moves in each room is written as equations, and Google OR-Tools decides the air conditioning per room and half-hour, keeping the comfort range and a peak limit at a low cost. The result is checked in a building simulator and compared with the conventional timer; once approved, the next day runs on it. The savings simulation runs measures such as LED lighting or other setpoints over a whole year, and shows the change in cost and CO2 together with what it does to comfort.",
+  },
+  year: "2026",
+  tech: ["Java", "Spring Boot", "Apache Flink", "InfluxDB", "Google OR-Tools", "Angular", "TypeScript", "Apache ECharts", "H2", "Maven", "JUnit", "Vitest", "Playwright"],
+  featured: true,
+  video: {
+    src: "/works/nagomi-video.mp4",
+    poster: "/works/nagomi-poster.jpg",
+  },
+};
+
 /** Real projects first, then placeholders to replace. Keep about two featured per category for the top page. */
 export const works: Work[] = [
   hinata,
@@ -347,6 +364,7 @@ export const works: Work[] = [
   mikiwame,
   hagukumi,
   fumibako,
+  nagomi,
   ...categories.flatMap((c) => [1, 2, 3, 4].filter((n) => c.id !== "system").map((n) => placeholderWork(c.id, n, n <= 2))),
 ];
 
