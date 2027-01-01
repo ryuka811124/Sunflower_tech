@@ -385,6 +385,23 @@ const shirube: Work = {
   },
 };
 
+const mihari: Work = {
+  id: "mihari",
+  category: "system",
+  title: { ja: "見張り — 脅威検知・インシデント分析システム", en: "Mihari — Threat Detection & Incident Analysis" },
+  summary: {
+    ja: "会社のサーバー・PC・ネットワーク・アプリの記録を集め、攻撃の疑いがある動きを見つけて、調査が終わるまでを支えるシステムです。1 つの記録だけでは分からない攻撃も、複数の記録をつなぐと見えてきます。たとえば、ログインの失敗が続いたあと、同じ利用者がふだんと違う国や端末からログインに成功すると、すぐにインシデントとして知らせます。続いて管理者権限の取得、設定ファイルの変更、大量の送信があれば、6 種類の記録を 1 本の時系列にまとめ、分類と重要度を更新します。検知ルールは Sigma 形式で 22 件。ログインは、本人の過去の国・端末・時間帯・移動の速さと比べて判断します。パスワード忘れや出張だけでは、インシデントにしません。画面では、流れてくる記録、アクセス元の地図、ログインの分析、攻撃の流れを確認でき、担当者・状況・対応の記録を残して、PDF の調査報告書を作成できます。記録の収集は Fluent Bit、ファイルの変更などの監視は Wazuh、保存と検索は OpenSearch が受け持ち、すべて Docker で動きます。会社・利用者・記録は架空のもので、攻撃は記録の上だけで再現しています。",
+    en: "A system that collects the logs of a company's servers, PCs, network and applications, finds signs of an attack and supports the team until the investigation is finished. An attack that looks harmless in every single log becomes visible when the logs are connected. When failed logins are followed by a successful one from a country or device this person has never used, an incident is raised at once. If administrator rights, a changed configuration file and a large upload follow, six kinds of logs are joined on one timeline, and the classification and severity are updated. There are 22 detection rules in the Sigma format. Each login is compared with the person's own past: country, device, hour and speed of travel. A forgotten password or a business trip alone does not raise an incident. The screen shows events as they arrive, a map of where access comes from, an analysis of logins and the course of each attack. The team records who is in charge, the status and what was done, and can create an investigation report as a PDF. Fluent Bit collects the logs, Wazuh watches for changed files and other signs, OpenSearch stores and searches, and everything runs in Docker. The company, its people and the logs are invented, and attacks are replayed only as log entries.",
+  },
+  year: "2026",
+  tech: ["Fluent Bit", "Wazuh", "OpenSearch", "OpenSearch Dashboards", "Python", "Sigma", "FastAPI", "SolidJS", "TypeScript", "D3", "Docker", "pytest", "Playwright"],
+  featured: true,
+  video: {
+    src: "/works/mihari-video.mp4",
+    poster: "/works/mihari-poster.jpg",
+  },
+};
+
 /** Real projects first, then placeholders to replace. Keep about two featured per category for the top page. */
 export const works: Work[] = [
   hinata,
@@ -401,6 +418,7 @@ export const works: Work[] = [
   nagomi,
   kazami,
   shirube,
+  mihari,
   ...categories.flatMap((c) => [1, 2, 3, 4].filter((n) => c.id !== "system").map((n) => placeholderWork(c.id, n, n <= 2))),
 ];
 
