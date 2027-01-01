@@ -402,6 +402,23 @@ const mihari: Work = {
   },
 };
 
+const irodori: Work = {
+  id: "irodori",
+  category: "system",
+  title: { ja: "彩り — デジタルサイネージ配信システム", en: "Irodori — Digital Signage & Content Distribution" },
+  summary: {
+    ja: "社内・工場・商業施設・広場などに置かれた多くの画面に、いつ、どこで、何を映すかを 1 か所で決めて届ける配信システムです。画像と動画を登録し、タイムラインに並べてプレイリストを作り、画面をいくつかの領域に分けたレイアウトに配置して、週間カレンダーへドラッグするだけで予定が決まります。グループへ配信すると、各画面は足りないファイルだけを受け取り、内容を確かめてから一度に切り替わります。全画面の接続状況と、いま映っている内容は、モニター画面でいつでも確認できます。地震などの緊急放送は、どの番組よりも優先して表示します。いちばんの特長は、通信が切れても、サーバーが止まっても、画面が保存済みの番組を予定どおりに流し続けることです。つながり直すと、足りない分だけを自動で取りに行きます。途中で電源が落ちても、古い番組か新しい番組のどちらかが必ず完全に残る仕組みで、300 台分の画面を模擬して動作を確かめました。管理画面は Svelte で作り、ブラウザー・スマートフォンと Tauri のデスクトップアプリで使えます。サーバーと表示側は Rust、変換は FFmpeg、保存は SQLite と MinIO です。会社と映像は、このために用意した架空のものです。",
+    en: "A distribution system for many screens in offices, factories, shopping centres and public places: one studio decides what each of them shows, where and when. Images and videos are added, arranged on a timeline as a playlist, placed in a layout that divides the screen into areas, and dragged onto a weekly calendar. When a change is published to a group, each display fetches only the files it is missing, checks them, and switches in one step. The monitor page shows the connection of every display and what is on it at that moment. Emergency announcements appear in front of everything else. Its main strength: when the network is cut or the server stops, the screens go on playing their stored programme on schedule. Once reconnected, they fetch what they missed by themselves. Even if the power fails in the middle of an update, either the old or the new programme is always complete. This was tested with 300 simulated displays. The studio is written in Svelte and runs in a browser, on a phone and as a Tauri desktop app; server and displays are written in Rust, FFmpeg converts the media, and SQLite and MinIO store the data. The company and its media are invented and were made for this project.",
+  },
+  year: "2027",
+  tech: ["Svelte", "TypeScript", "Tauri", "Rust", "axum", "SQLite", "WebSocket", "MinIO", "FFmpeg", "Docker", "Vitest", "Playwright"],
+  featured: true,
+  video: {
+    src: "/works/irodori-video.mp4",
+    poster: "/works/irodori-poster.jpg",
+  },
+};
+
 /** Real projects first, then placeholders to replace. Keep about two featured per category for the top page. */
 export const works: Work[] = [
   hinata,
@@ -419,6 +436,7 @@ export const works: Work[] = [
   kazami,
   shirube,
   mihari,
+  irodori,
   ...categories.flatMap((c) => [1, 2, 3, 4].filter((n) => c.id !== "system").map((n) => placeholderWork(c.id, n, n <= 2))),
 ];
 
