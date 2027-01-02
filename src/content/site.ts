@@ -436,6 +436,23 @@ const musubi: Work = {
   },
 };
 
+const hirameki: Work = {
+  id: "hirameki",
+  category: "system",
+  title: { ja: "閃き — 共同編集ホワイトボード", en: "Hirameki — Collaborative Whiteboard" },
+  summary: {
+    ja: "離れた場所にいるチームが、1 枚の広いボードに同時に書きながら考えをまとめるためのシステムです。ふせん・図形・つなぎ線・手書き・マインドマップ・カード・表・画像を、広さの決まっていないボードの好きな場所に置けます。図形のふちから線を引けば次の図形がそのままでき、図形を動かすと線の道すじも自動で決まり直します。マインドマップは Tab と Enter だけで広げられます。中心となるのは、だれの変更も消さない同時編集です。CRDT（Yjs）を使い、同じふせんに 3 人が同時に書いても、どの文字も残ります。接続が切れても書き続けることができ、つながると自動で 1 つに合わさります。同時の変更で枝が輪になるような場合も、どの画面でも同じ形に直ります。10 人で 400 回変更しながら接続を切る試験や、書いている途中でサーバーを強制終了する試験でも、全員のボードが最後に一致しました。「保存ずみ」と表示するのは、データベースへの保存を確かめたあとだけです。コメントと返信、リアクション、タイマー、フレームごとの発表、PNG・PDF への書き出しにも対応し、編集・コメント・閲覧の権限を 1 人ずつ決められます。",
+    en: "A shared space where a team in different places thinks together on one large board. Sticky notes, shapes, connectors, drawings, mind maps, cards, tables and pictures go anywhere on a board without edges. Pulling a line out of a shape creates the next one, and lines find a new way when shapes are moved. A mind map grows with the Tab and Enter keys alone. At the centre is editing at the same time without overwriting anybody. The board is a CRDT (Yjs): when three people write in one note at once, every letter stays. Work goes on without a connection and is merged by itself afterwards. If changes made at the same moment would turn branches into a circle, every screen repairs them in the same way. In tests with ten people, 400 changes and broken connections, and with a server killed while people were writing, all boards were equal at the end. The board says “saved” only after the database has confirmed it. Comments with replies, reactions, a timer, presenting frame by frame, and export to PNG and PDF are included, and each person can be allowed to edit, to comment or only to view.",
+  },
+  year: "2027",
+  tech: ["SvelteKit", "TypeScript", "Yjs", "Hocuspocus", "Konva.js", "PostgreSQL", "Cloudflare R2 (Miniflare)", "Auth.js", "Docker", "Vitest", "Playwright"],
+  featured: true,
+  video: {
+    src: "/works/hirameki-video.mp4",
+    poster: "/works/hirameki-poster.jpg",
+  },
+};
+
 /** Real projects first, then placeholders to replace. Keep about two featured per category for the top page. */
 export const works: Work[] = [
   hinata,
@@ -455,6 +472,7 @@ export const works: Work[] = [
   mihari,
   irodori,
   musubi,
+  hirameki,
   ...categories.flatMap((c) => [1, 2, 3, 4].filter((n) => c.id !== "system").map((n) => placeholderWork(c.id, n, n <= 2))),
 ];
 
