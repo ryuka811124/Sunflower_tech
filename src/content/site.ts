@@ -419,6 +419,23 @@ const irodori: Work = {
   },
 };
 
+const musubi: Work = {
+  id: "musubi",
+  category: "system",
+  title: { ja: "結び — API 連携・自動化プラットフォーム", en: "Musubi — API Integration & Automation Platform" },
+  summary: {
+    ja: "通販サイト・顧客管理・在庫・通知など、別々に動いている社内システムを 1 か所でつなぎ、データの受け渡しを自動にするシステムです。OpenAPI の文書から API を登録し、画面の上で手順をつなげてフローを組み立てます。届いた値を項目へ引っぱるだけで変換を決められ、実際に送られる形をその場で確かめられます。条件での分岐、リストのくり返し、決まった間隔での同期にも対応し、試し実行では読み取りだけを本当に行います。中心となるのは、受け取ったデータをだまって失わない仕組みです。データと「送る予定」を 1 つのトランザクションで保存してから受付を返し、RabbitMQ と Temporal で最後まで運びます。同じ注文が何度届いても処理は 1 回だけ。相手が止まっていれば間隔をのばしながら再試行し、それでも届かないものは一覧に残して、人が確かめてから失敗した手順だけを送り直せます。200 件の注文の途中で本体を 3 回強制終了し、RabbitMQ と Temporal も再起動する試験では、消失も二重登録も 0 件でした。接続図では、どのシステムとの通信が止まっているかがひと目で分かります。認証情報は暗号化して保存し、画面には二度と表示しません。",
+    en: "A platform that connects a company's separate systems, such as its shop, customer database, warehouse and notices, and moves data between them automatically. APIs are registered from their OpenAPI documents, and flows are built by connecting steps on a canvas. A value is converted by pulling it into a field, and what will really be sent is visible at once. Flows can branch, repeat a step for each item of a list and run on a schedule; a trial run really reads, but writes nothing. At the centre is the promise that accepted data is never lost quietly. An event and the plan to send it are stored in one transaction before the sender hears that it was accepted, and RabbitMQ and Temporal carry it to the end. The same order is processed once, however often it arrives. When a system is down, calls are repeated with growing pauses; whatever still fails stays in a list, where a person can send it again, and only the step that failed is repeated. In a test with 200 orders, the platform was killed three times and RabbitMQ and Temporal were restarted: no order was lost and none was delivered twice. A live map shows which connection is in trouble. Credentials are stored encrypted and never shown again.",
+  },
+  year: "2027",
+  tech: ["Elixir", "Phoenix", "Phoenix LiveView", "RabbitMQ", "Temporal", "CockroachDB", "OpenAPI", "gRPC", "Docker", "ExUnit", "Playwright"],
+  featured: true,
+  video: {
+    src: "/works/musubi-video.mp4",
+    poster: "/works/musubi-poster.jpg",
+  },
+};
+
 /** Real projects first, then placeholders to replace. Keep about two featured per category for the top page. */
 export const works: Work[] = [
   hinata,
@@ -437,6 +454,7 @@ export const works: Work[] = [
   shirube,
   mihari,
   irodori,
+  musubi,
   ...categories.flatMap((c) => [1, 2, 3, 4].filter((n) => c.id !== "system").map((n) => placeholderWork(c.id, n, n <= 2))),
 ];
 
