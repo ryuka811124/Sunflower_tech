@@ -453,6 +453,23 @@ const hirameki: Work = {
   },
 };
 
+const nagare: Work = {
+  id: "nagare",
+  category: "system",
+  title: { ja: "流れ — 動画配信プラットフォーム", en: "Nagare — Video Streaming & Broadcasting Platform" },
+  summary: {
+    ja: "研修や説明会、イベントの記録、広報の動画を、自分たちの組織の中で配信するためのシステムです。アップロードした動画は FFmpeg が 5 つの画質に変換し、小さい画質から順に公開するので、変換の途中でも見始められます。中心となるのは、回線に合わせて画質が自動で変わる再生です。次の 4 秒をどの画質で読むかを、測った速さと先読みの残りから自分で作ったルールで決めています。1.5 Mbps まで本当に遅くした回線でも、映像を止めずに画質を下げ、回線が戻れば 1080p に上げ直します。再生バーは読み込んだ画質ほど高くなり、いまの判断がそのまま見えます。字幕を付ければ、話した言葉で検索して、その秒から再生できます。ライブ配信は 3 つの画質で届き、終わるとそのまま録画としてライブラリに入ります。見られる人は全員・グループ・自分だけから選べ、動画のファイルには短い期限の署名が必要です。視聴の記録と、サーバーの状態を 1 秒ごとに映すダッシュボードもあります。保存先は S3 互換の versitygw、配信は CloudFront と同じ形式の署名を確かめる nginx で、手元のコンピューター上で動かしています（AWS 上では動かしていません）。",
+    en: "An organisation's own place to publish training films, talks, records of events and trailers. FFmpeg converts each upload into five qualities and publishes the smallest first, so a film can be watched while the larger ones are still being made. At the centre is playback that follows the connection. Rules written for this project decide the quality of every four seconds from the measured speed and the seconds in reserve. On a line that is really slowed down to 1.5 Mbit/s, the quality goes down without stopping the picture, and returns to 1080p when the line recovers. The time bar is as high as the quality of each loaded part, so every decision can be seen. With captions, spoken words can be searched, and a hit opens the film at that second. Live broadcasts arrive in three qualities and become recordings by themselves. Films are open to everybody, to groups or only to their owner, and the files need signatures that expire soon. Viewing statistics and a dashboard that measures the server every second are included. The storage is the S3-compatible versitygw and the delivery is nginx checking signatures in CloudFront's format, all on a local computer; it has not been run on AWS.",
+  },
+  year: "2027",
+  tech: ["Java", "Spring Boot", "FFmpeg", "HLS", "Vue.js", "TypeScript", "MongoDB", "S3 API (versitygw)", "CloudFront signed cookies (nginx)", "MediaMTX", "Docker", "JUnit", "Vitest", "Playwright"],
+  featured: true,
+  video: {
+    src: "/works/nagare-video.mp4",
+    poster: "/works/nagare-poster.jpg",
+  },
+};
+
 /** Real projects first, then placeholders to replace. Keep about two featured per category for the top page. */
 export const works: Work[] = [
   hinata,
@@ -473,6 +490,7 @@ export const works: Work[] = [
   irodori,
   musubi,
   hirameki,
+  nagare,
   ...categories.flatMap((c) => [1, 2, 3, 4].filter((n) => c.id !== "system").map((n) => placeholderWork(c.id, n, n <= 2))),
 ];
 
